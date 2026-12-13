@@ -14,20 +14,13 @@ SiliconForge AI combines native stateful orchestration (LangGraph and CrewAI), a
 
 ## Architecture
 
-See [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) for the full set of system, sequence, and hardware blast-radius diagrams.
+![SiliconForge AI 7-Plane Enterprise Architecture](docs/architecture/platform-architecture.svg)
 
-```mermaid
-flowchart TD
-    UI["Engineering Console (React + TypeScript)"] --> API["FastAPI Control Plane (/api/v1/*, /health, /ready, /metrics)"]
-    API --> SEC["Security & Governance (API Key / HS256 JWT, RBAC, Rate Limit, SQLite Audit)"]
-    SEC --> ORCH["Orchestration Layer (LangGraph StateGraph | CrewAI Adapter)"]
-    ORCH --> AGENTS["12-Agent Registry (Supervisor, Hardware, EDA, Software, CI/CD, K8s, RAG, Incident, Compliance, Change, Eval, Routing)"]
-    AGENTS --> HW["HardwareAutomationEngine (Inventory, Telemetry, Compat, Blast Radius)"]
-    AGENTS --> RAG["HybridRAGPipeline (Dense + BM25 + RRF + Rerank)"]
-    AGENTS --> LLM["Unified ModelGateway (OpenAI, Anthropic, Gemini, Ollama, vLLM, Offline)"]
-    ORCH --> CKPT["Durable Checkpoints (Memory / SQLite / PostgreSQL)"]
-    RAG --> VEC["Vector Stores (InMemory / Weaviate / Milvus / Pinecone)"]
-```
+- **Scalable SVG:** [docs/architecture/platform-architecture.svg](docs/architecture/platform-architecture.svg)
+- **High-Resolution PNG:** [docs/architecture/platform-architecture.png](docs/architecture/platform-architecture.png)
+- **Editable Excalidraw Source:** [docs/architecture/platform-architecture.excalidraw](docs/architecture/platform-architecture.excalidraw)
+- **Mermaid Source:** [docs/architecture/platform-architecture.mmd](docs/architecture/platform-architecture.mmd)
+- **Detailed Architecture Notes:** [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
 
 ---
 

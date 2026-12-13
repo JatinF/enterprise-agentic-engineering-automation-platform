@@ -1,0 +1,315 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1860 1460" width="1860" height="1460" style="background:#FFFFFF;font-family:'Segoe UI',Inter,system-ui,-apple-system,sans-serif;">
+<defs>
+  <marker id="arrow-app" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/></marker>
+  <marker id="arrow-orch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/></marker>
+  <marker id="arrow-ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0D9488"/></marker>
+  <marker id="arrow-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/></marker>
+  <marker id="arrow-tool" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/></marker>
+  <marker id="arrow-sec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/></marker>
+  <marker id="arrow-infra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker>
+  <filter id="card-shadow" x="-2%" y="-2%" width="104%" height="108%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.06"/></filter>
+</defs>
+<rect x="0" y="0" width="1860" height="1460" fill="#FFFFFF"/>
+<rect x="30" y="20" width="1800" height="68" rx="10" fill="#0F172A"/>
+<text x="56" y="50" font-size="22" font-weight="700" fill="#FFFFFF">SiliconForge AI — Enterprise Agentic Engineering Intelligence Platform</text>
+<text x="56" y="74" font-size="13" fill="#94A3B8">End-to-End 7-Plane Reference Architecture · Intelligent Automation Across Hardware, Software and Infrastructure</text>
+<rect x="1500" y="34" width="306" height="40" rx="6" fill="#1E293B" stroke="#334155"/>
+<text x="1653" y="59" text-anchor="middle" font-size="12" font-weight="600" fill="#38BDF8">Repository: JatinF/siliconforge-ai</text>
+<rect x="30" y="104" width="1800" height="130" rx="10" fill="#EFF6FF" fill-opacity="0.45" stroke="#2563EB" stroke-opacity="0.45" stroke-width="1.5"/>
+<text x="52" y="128" font-size="12" font-weight="700" letter-spacing="0.8" fill="#1E3A8A">1. EXPERIENCE PLANE</text>
+<rect x="30" y="252" width="1800" height="146" rx="10" fill="#FEF2F2" fill-opacity="0.45" stroke="#DC2626" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="52" y="276" font-size="12" font-weight="700" letter-spacing="0.8" fill="#7F1D1D">2. CONTROL PLANE — SECURITY &amp; GOVERNANCE BOUNDARY</text>
+<rect x="30" y="416" width="1800" height="224" rx="10" fill="#F5F3FF" fill-opacity="0.45" stroke="#7C3AED" stroke-opacity="0.45" stroke-width="1.5"/>
+<text x="52" y="440" font-size="12" font-weight="700" letter-spacing="0.8" fill="#4C1D95">3. EXECUTION PLANE</text>
+<rect x="30" y="658" width="1800" height="220" rx="10" fill="#F0FDFA" fill-opacity="0.45" stroke="#0D9488" stroke-opacity="0.45" stroke-width="1.5"/>
+<text x="52" y="682" font-size="12" font-weight="700" letter-spacing="0.8" fill="#115E59">4. INTELLIGENCE PLANE (LEFT)  &amp;  5. KNOWLEDGE PLANE (RIGHT)</text>
+<rect x="30" y="896" width="1800" height="174" rx="10" fill="#F0FDF4" fill-opacity="0.45" stroke="#16A34A" stroke-opacity="0.45" stroke-width="1.5"/>
+<text x="52" y="920" font-size="12" font-weight="700" letter-spacing="0.8" fill="#14532D">6. DATA PLANE</text>
+<rect x="30" y="1088" width="1800" height="176" rx="10" fill="#F8FAFC" fill-opacity="0.45" stroke="#475569" stroke-opacity="0.45" stroke-width="1.5"/>
+<text x="52" y="1112" font-size="12" font-weight="700" letter-spacing="0.8" fill="#1E293B">7. PLATFORM &amp; RELIABILITY PLANE</text>
+<line x1="915" y1="686" x2="915" y2="866" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M 330 216 C 330 254, 320 254, 320 292" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-app)"/>
+<rect x="286" y="239" width="78" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#2563EB" stroke-opacity="0.35"/>
+<text x="325" y="251" text-anchor="middle" font-size="10" font-weight="600" fill="#1E3A8A">HTTPS / SSE</text>
+<path d="M 920 216 C 920 254, 900 254, 900 292" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-app)"/>
+<rect x="865" y="239" width="90" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#2563EB" stroke-opacity="0.35"/>
+<text x="910" y="251" text-anchor="middle" font-size="10" font-weight="600" fill="#1E3A8A">API Key / JWT</text>
+<path d="M 1520 216 C 1520 336, 1585 336, 1585 456" fill="none" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-tool)"/>
+<rect x="1525" y="321" width="54" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#D97706" stroke-opacity="0.35"/>
+<text x="1552" y="333" text-anchor="middle" font-size="10" font-weight="600" fill="#78350F">MCP 2.x</text>
+<path d="M 580 335 L 620 335" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-sec)"/>
+<path d="M 1180 335 L 1220 335" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-sec)"/>
+<path d="M 1510 378 C 1510 417, 270 417, 270 456" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-orch)"/>
+<rect x="836" y="402" width="108" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#7C3AED" stroke-opacity="0.35"/>
+<text x="890" y="414" text-anchor="middle" font-size="10" font-weight="600" fill="#4C1D95">Execute / Resume</text>
+<path d="M 1510 378 C 1510 417, 680 417, 680 456" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-orch)"/>
+<rect x="1047" y="402" width="96" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#7C3AED" stroke-opacity="0.35"/>
+<text x="1095" y="414" text-anchor="middle" font-size="10" font-weight="600" fill="#4C1D95">Runtime Select</text>
+<path d="M 480 537 L 880 537" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-orch)"/>
+<path d="M 860 537 L 880 537" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-orch)"/>
+<path d="M 1350 537 C 1350 517, 1370 517, 1370 497" fill="none" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-tool)"/>
+<path d="M 1115 618 C 1115 658, 280 658, 280 698" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-ai)"/>
+<rect x="655" y="643" width="84" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#0D9488" stroke-opacity="0.35"/>
+<text x="697" y="655" text-anchor="middle" font-size="10" font-weight="600" fill="#115E59">LLM Requests</text>
+<path d="M 1115 618 C 1115 658, 1155 658, 1155 698" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-data)"/>
+<rect x="1099" y="643" width="72" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#16A34A" stroke-opacity="0.35"/>
+<text x="1135" y="655" text-anchor="middle" font-size="10" font-weight="600" fill="#14532D">Tenant RAG</text>
+<path d="M 500 778 C 500 756, 520 756, 520 735" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-ai)"/>
+<path d="M 280 858 C 280 821, 705 821, 705 784" fill="none" stroke="#0D9488" stroke-width="1.8" stroke-opacity="0.78" stroke-dasharray="5 4" marker-end="url(#arrow-ai)"/>
+<path d="M 1370 778 C 1370 756, 1390 756, 1390 735" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-data)"/>
+<path d="M 1155 858 C 1155 821, 1595 821, 1595 784" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-opacity="0.78" stroke-dasharray="5 4" marker-end="url(#arrow-data)"/>
+<path d="M 270 618 C 270 777, 735 777, 735 936" fill="none" stroke="#16A34A" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-data)"/>
+<rect x="463" y="762" width="78" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#16A34A" stroke-opacity="0.35"/>
+<text x="502" y="774" text-anchor="middle" font-size="10" font-weight="600" fill="#14532D">Checkpoints</text>
+<path d="M 1510 378 C 1510 657, 275 657, 275 936" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-sec)"/>
+<rect x="823" y="642" width="138" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#DC2626" stroke-opacity="0.35"/>
+<text x="892" y="654" text-anchor="middle" font-size="10" font-weight="600" fill="#7F1D1D">Fail-Closed Ownership</text>
+<path d="M 900 378 C 900 657, 1185 657, 1185 936" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-opacity="0.78" marker-end="url(#arrow-sec)"/>
+<rect x="982" y="642" width="120" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#DC2626" stroke-opacity="0.35"/>
+<text x="1042" y="654" text-anchor="middle" font-size="10" font-weight="600" fill="#7F1D1D">Hash-Chained Audit</text>
+<path d="M 1585 618 C 1585 777, 1610 777, 1610 936" fill="none" stroke="#475569" stroke-width="1.8" stroke-opacity="0.78" stroke-dasharray="5 4" marker-end="url(#arrow-infra)"/>
+<rect x="1576" y="762" width="42" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#475569" stroke-opacity="0.35"/>
+<text x="1597" y="774" text-anchor="middle" font-size="10" font-weight="600" fill="#1E293B">Queue</text>
+<rect x="60" y="142" width="540" height="74" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="60" y="142" width="6" height="74" rx="3" fill="#2563EB"/>
+<rect x="76" y="154" width="36" height="24" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-opacity="0.4"/>
+<text x="94" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">UI</text>
+<text x="122" y="171" font-size="13.5" font-weight="700" fill="#0F172A">React 18 + TypeScript Operator Console</text>
+<rect x="490" y="152" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="540" y="164.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="78" y="193" font-size="11.5" fill="#475569">Vite 5 · Tailwind · Vitest · Workflow / Agents / Fleet / RAG / Audit Views</text>
+<rect x="640" y="142" width="560" height="74" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="640" y="142" width="6" height="74" rx="3" fill="#2563EB"/>
+<rect x="656" y="154" width="36" height="24" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-opacity="0.4"/>
+<text x="674" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">API</text>
+<text x="702" y="171" font-size="13.5" font-weight="700" fill="#0F172A">Engineering API &amp; Automation Clients</text>
+<rect x="1090" y="152" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="1140" y="164.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="658" y="193" font-size="11.5" fill="#475569">REST /api/v1/* · Server-Sent Events (SSE) · CI/CD Triggers · Operators</text>
+<rect x="1240" y="142" width="560" height="74" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="1240" y="142" width="6" height="74" rx="3" fill="#D97706"/>
+<rect x="1256" y="154" width="36" height="24" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-opacity="0.4"/>
+<text x="1274" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#78350F">MCP</text>
+<text x="1302" y="171" font-size="13.5" font-weight="700" fill="#0F172A">MCP 2.x Protocol Clients</text>
+<rect x="1690" y="152" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="1740" y="164.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="1258" y="193" font-size="11.5" fill="#475569">Read-Only Default Tool Discovery · Scoped Role Invocation</text>
+<rect x="60" y="292" width="520" height="86" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="60" y="292" width="6" height="86" rx="3" fill="#2563EB"/>
+<rect x="76" y="304" width="36" height="24" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-opacity="0.4"/>
+<text x="94" y="320" text-anchor="middle" font-size="11" font-weight="700" fill="#1E3A8A">API</text>
+<text x="122" y="321" font-size="13.5" font-weight="700" fill="#0F172A">FastAPI Control Plane (main.py &amp; api/v1.py)</text>
+<rect x="470" y="302" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="520" y="314.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="78" y="343" font-size="11.5" fill="#475569">Typed REST Endpoints · SSE Stream · Lifespan Shutdown</text>
+<text x="78" y="361" font-size="11.5" fill="#475569">Live /health &amp; Fail-503 /ready · Normalized Route Metrics</text>
+<rect x="620" y="292" width="560" height="86" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6 4" filter="url(#card-shadow)"/>
+<rect x="620" y="292" width="6" height="86" rx="3" fill="#DC2626"/>
+<rect x="636" y="304" width="36" height="24" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-opacity="0.4"/>
+<text x="654" y="320" text-anchor="middle" font-size="11" font-weight="700" fill="#7F1D1D">SEC</text>
+<text x="682" y="321" font-size="13.5" font-weight="700" fill="#0F172A">Authentication, RBAC &amp; Token Lifecycle</text>
+<rect x="1070" y="302" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="1120" y="314.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="638" y="343" font-size="11.5" fill="#475569">API Keys · HS256 JWT (iss/aud/kid) · Key Rotation · /auth/revoke</text>
+<text x="638" y="361" font-size="11.5" fill="#475569">Sliding-Window Rate Limit (429) · Security Headers</text>
+<rect x="1220" y="292" width="580" height="86" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6 4" filter="url(#card-shadow)"/>
+<rect x="1220" y="292" width="6" height="86" rx="3" fill="#DC2626"/>
+<rect x="1236" y="304" width="36" height="24" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-opacity="0.4"/>
+<text x="1254" y="320" text-anchor="middle" font-size="11" font-weight="700" fill="#7F1D1D">GOV</text>
+<text x="1282" y="321" font-size="13.5" font-weight="700" fill="#0F172A">Tenant Isolation, SoD &amp; Injection Defense</text>
+<rect x="1690" y="302" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="1740" y="314.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="1238" y="343" font-size="11.5" fill="#475569">Principal-Derived Tenant · Fail-Closed Ownership · Mandatory Approvals</text>
+<text x="1238" y="361" font-size="11.5" fill="#475569">Requester/Approver SoD · Prompt Injection &amp; Secret Redaction</text>
+<rect x="60" y="456" width="420" height="162" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="60" y="456" width="6" height="162" rx="3" fill="#7C3AED"/>
+<rect x="76" y="468" width="36" height="24" rx="5" fill="#EDE9FE" stroke="#7C3AED" stroke-opacity="0.4"/>
+<text x="94" y="484" text-anchor="middle" font-size="11" font-weight="700" fill="#4C1D95">LG</text>
+<text x="122" y="485" font-size="13.5" font-weight="700" fill="#0F172A">LangGraph StateGraph Orchestrator</text>
+<rect x="370" y="466" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="420" y="478.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="78" y="507" font-size="11.5" fill="#475569">Typed WorkflowState · Conditional Routing</text>
+<text x="78" y="525" font-size="11.5" fill="#475569">Parallel Agent Fan-Out (asyncio.gather)</text>
+<text x="78" y="543" font-size="11.5" fill="#475569">Native interrupt() &amp; Command(resume=...)</text>
+<text x="78" y="561" font-size="11.5" fill="#475569">Required-Agent Failure Propagation · Retries</text>
+<rect x="500" y="456" width="360" height="162" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="500" y="456" width="6" height="162" rx="3" fill="#7C3AED"/>
+<rect x="516" y="468" width="36" height="24" rx="5" fill="#EDE9FE" stroke="#7C3AED" stroke-opacity="0.4"/>
+<text x="534" y="484" text-anchor="middle" font-size="11" font-weight="700" fill="#4C1D95">CR</text>
+<text x="562" y="485" font-size="13.5" font-weight="700" fill="#0F172A">CrewAI Orchestration Adapter</text>
+<rect x="762" y="466" width="88" height="18" rx="9" fill="#FEF3C7"/>
+<text x="806" y="478.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">COMPAT / SIM</text>
+<text x="518" y="507" font-size="11.5" fill="#475569">Sequential &amp; Hierarchical Crew Processes</text>
+<text x="518" y="525" font-size="11.5" fill="#475569">Shared AgentRegistry &amp; Tool Contracts</text>
+<text x="518" y="543" font-size="11.5" fill="#475569">Compatibility Runtime (Verified Local)</text>
+<text x="518" y="561" font-size="11.5" fill="#475569">Native crewai SDK Kickoff (Optional Pkg)</text>
+<rect x="880" y="456" width="470" height="162" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="880" y="456" width="6" height="162" rx="3" fill="#7C3AED"/>
+<rect x="896" y="468" width="36" height="24" rx="5" fill="#EDE9FE" stroke="#7C3AED" stroke-opacity="0.4"/>
+<text x="914" y="484" text-anchor="middle" font-size="11" font-weight="700" fill="#4C1D95">12A</text>
+<text x="942" y="485" font-size="13.5" font-weight="700" fill="#0F172A">Supervisor + 12 Engineering Agents Registry</text>
+<rect x="1240" y="466" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="1290" y="478.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="898" y="507" font-size="11.5" fill="#475569">1. Supervisor · 2. Hardware · 3. Semiconductor EDA</text>
+<text x="898" y="525" font-size="11.5" fill="#475569">4. Software · 5. CI/CD · 6. Kubernetes · 7. Knowledge</text>
+<text x="898" y="543" font-size="11.5" fill="#475569">8. Incident · 9. Compliance · 10. Change · 11. Eval · 12. Route</text>
+<text x="898" y="561" font-size="11.5" fill="#475569">Typed Schemas · ToolContracts · Trace IDs · RBAC</text>
+<rect x="1370" y="456" width="430" height="82" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="1370" y="456" width="6" height="82" rx="3" fill="#D97706"/>
+<rect x="1386" y="468" width="36" height="24" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-opacity="0.4"/>
+<text x="1404" y="484" text-anchor="middle" font-size="11" font-weight="700" fill="#78350F">HW</text>
+<text x="1432" y="485" font-size="13.5" font-weight="700" fill="#0F172A">Hardware/EDA Engine &amp; MCP 2.x Server</text>
+<rect x="1690" y="466" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="1740" y="478.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="1388" y="507" font-size="11.5" fill="#475569">6-Class Fleet · Thermal/Power/Fan/ECC · Compat Matrix</text>
+<text x="1388" y="525" font-size="11.5" fill="#475569">Blast-Radius BFS · Reference Verilog RTL · MCP Server</text>
+<rect x="1370" y="548" width="430" height="70" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 4" filter="url(#card-shadow)"/>
+<rect x="1370" y="548" width="6" height="70" rx="3" fill="#475569"/>
+<rect x="1386" y="560" width="36" height="24" rx="5" fill="#E2E8F0" stroke="#475569" stroke-opacity="0.4"/>
+<text x="1404" y="576" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">WRK</text>
+<text x="1432" y="577" font-size="13.5" font-weight="700" fill="#0F172A">Celery Async Background Worker</text>
+<rect x="1660" y="558" width="130" height="18" rx="9" fill="#E2E8F0"/>
+<text x="1725" y="570.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">CONFIG / LIVE-GATED</text>
+<text x="1388" y="599" font-size="11.5" fill="#475569">backend/app/worker.py · Redis Broker/Backend</text>
+<rect x="60" y="698" width="440" height="160" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="60" y="698" width="6" height="160" rx="3" fill="#0D9488"/>
+<rect x="76" y="710" width="36" height="24" rx="5" fill="#CCFBF1" stroke="#0D9488" stroke-opacity="0.4"/>
+<text x="94" y="726" text-anchor="middle" font-size="11" font-weight="700" fill="#115E59">GW</text>
+<text x="122" y="727" font-size="13.5" font-weight="700" fill="#0F172A">Unified ModelGateway</text>
+<rect x="390" y="708" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="440" y="720.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="78" y="749" font-size="11.5" fill="#475569">Cost, Latency &amp; Data-Residency Routing</text>
+<text x="78" y="767" font-size="11.5" fill="#475569">Provider Fallback Chains · Retries &amp; Timeouts</text>
+<text x="78" y="785" font-size="11.5" fill="#475569">Context Compaction · SHA-256 Prompt Versioning</text>
+<text x="78" y="803" font-size="11.5" fill="#475569">Token Accounting Ledger · Provider Health Monitor</text>
+<rect x="520" y="698" width="370" height="74" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="520" y="698" width="6" height="74" rx="3" fill="#0D9488"/>
+<rect x="536" y="710" width="36" height="24" rx="5" fill="#CCFBF1" stroke="#0D9488" stroke-opacity="0.4"/>
+<text x="554" y="726" text-anchor="middle" font-size="11" font-weight="700" fill="#115E59">OFF</text>
+<text x="582" y="727" font-size="13.5" font-weight="700" fill="#0F172A">OfflineDeterministicProvider</text>
+<rect x="792" y="708" width="88" height="18" rx="9" fill="#FEF3C7"/>
+<text x="836" y="720.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">COMPAT / SIM</text>
+<text x="538" y="749" font-size="11.5" fill="#475569">Structured Output · Tool Calls · Streaming · Zero Keys</text>
+<rect x="520" y="784" width="370" height="74" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" stroke-dasharray="6 4" filter="url(#card-shadow)"/>
+<rect x="520" y="784" width="6" height="74" rx="3" fill="#0D9488"/>
+<rect x="536" y="796" width="36" height="24" rx="5" fill="#CCFBF1" stroke="#0D9488" stroke-opacity="0.4"/>
+<text x="554" y="812" text-anchor="middle" font-size="11" font-weight="700" fill="#115E59">LLM</text>
+<text x="582" y="813" font-size="13.5" font-weight="700" fill="#0F172A">Hosted &amp; Local LLM Providers</text>
+<rect x="750" y="794" width="130" height="18" rx="9" fill="#E2E8F0"/>
+<text x="815" y="806.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">CONFIG / LIVE-GATED</text>
+<text x="538" y="835" font-size="11.5" fill="#475569">OpenAI · Anthropic (Cache) · Gemini · Ollama · vLLM</text>
+<rect x="940" y="698" width="430" height="160" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="940" y="698" width="6" height="160" rx="3" fill="#16A34A"/>
+<rect x="956" y="710" width="36" height="24" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-opacity="0.4"/>
+<text x="974" y="726" text-anchor="middle" font-size="11" font-weight="700" fill="#14532D">RAG</text>
+<text x="1002" y="727" font-size="13.5" font-weight="700" fill="#0F172A">EnterpriseRAGManager &amp; RAG Agent</text>
+<rect x="1260" y="708" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="1310" y="720.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="958" y="749" font-size="11.5" fill="#475569">HTML / Markdown / JSON / Text Multi-Format Ingestion</text>
+<text x="958" y="767" font-size="11.5" fill="#475569">Tenant-Namespaced Chunk IDs · Dedup &amp; Versioning</text>
+<text x="958" y="785" font-size="11.5" fill="#475569">Multi-Query RRF Fusion · BM25 + Dense Hybrid</text>
+<text x="958" y="803" font-size="11.5" fill="#475569">Claim-Level Attribution · Abstains Without Evidence</text>
+<rect x="1390" y="698" width="410" height="74" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="1390" y="698" width="6" height="74" rx="3" fill="#16A34A"/>
+<rect x="1406" y="710" width="36" height="24" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-opacity="0.4"/>
+<text x="1424" y="726" text-anchor="middle" font-size="11" font-weight="700" fill="#14532D">MEM</text>
+<text x="1452" y="727" font-size="13.5" font-weight="700" fill="#0F172A">InMemoryVectorStore + BM25 Index</text>
+<rect x="1690" y="708" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="1740" y="720.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="1408" y="749" font-size="11.5" fill="#475569">Synchronized Tenant-Scoped Upsert &amp; Delete</text>
+<rect x="1390" y="784" width="410" height="74" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8" stroke-dasharray="6 4" filter="url(#card-shadow)"/>
+<rect x="1390" y="784" width="6" height="74" rx="3" fill="#16A34A"/>
+<rect x="1406" y="796" width="36" height="24" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-opacity="0.4"/>
+<text x="1424" y="812" text-anchor="middle" font-size="11" font-weight="700" fill="#14532D">VDB</text>
+<text x="1452" y="813" font-size="13.5" font-weight="700" fill="#0F172A">External Vector Databases</text>
+<rect x="1660" y="794" width="130" height="18" rx="9" fill="#E2E8F0"/>
+<text x="1725" y="806.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">CONFIG / LIVE-GATED</text>
+<text x="1408" y="835" font-size="11.5" fill="#475569">Weaviate (gRPC) · Milvus · Pinecone Adapters</text>
+<rect x="60" y="936" width="430" height="114" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="60" y="936" width="6" height="114" rx="3" fill="#16A34A"/>
+<rect x="76" y="948" width="36" height="24" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-opacity="0.4"/>
+<text x="94" y="964" text-anchor="middle" font-size="11" font-weight="700" fill="#14532D">DB</text>
+<text x="122" y="965" font-size="13.5" font-weight="700" fill="#0F172A">SQLAlchemy Persistence + Alembic DDL</text>
+<rect x="380" y="946" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="430" y="958.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="78" y="987" font-size="11.5" fill="#475569">Workflow Ownership · Approvals · Changes · Doc Versions</text>
+<text x="78" y="1005" font-size="11.5" fill="#475569">SQLite Verified Locally · PostgreSQL Ready</text>
+<rect x="520" y="936" width="430" height="114" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="520" y="936" width="6" height="114" rx="3" fill="#16A34A"/>
+<rect x="536" y="948" width="36" height="24" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-opacity="0.4"/>
+<text x="554" y="964" text-anchor="middle" font-size="11" font-weight="700" fill="#14532D">CKP</text>
+<text x="582" y="965" font-size="13.5" font-weight="700" fill="#0F172A">Durable Workflow Checkpoints</text>
+<rect x="840" y="946" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="890" y="958.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="538" y="987" font-size="11.5" fill="#475569">AsyncBridgeSqliteSaver (Verified Across Restarts)</text>
+<text x="538" y="1005" font-size="11.5" fill="#475569">AsyncBridgePostgresSaver (Live Postgres Ready)</text>
+<rect x="980" y="936" width="410" height="114" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6 4" filter="url(#card-shadow)"/>
+<rect x="980" y="936" width="6" height="114" rx="3" fill="#DC2626"/>
+<rect x="996" y="948" width="36" height="24" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-opacity="0.4"/>
+<text x="1014" y="964" text-anchor="middle" font-size="11" font-weight="700" fill="#7F1D1D">AUD</text>
+<text x="1042" y="965" font-size="13.5" font-weight="700" fill="#0F172A">Tamper-Evident Audit Trail</text>
+<rect x="1280" y="946" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="1330" y="958.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="998" y="987" font-size="11.5" fill="#475569">Append-Only SQLite · SHA-256 Hash Chaining</text>
+<text x="998" y="1005" font-size="11.5" fill="#475569">Cryptographic verify_chain() Integrity Endpoint</text>
+<rect x="1420" y="936" width="380" height="114" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8" stroke-dasharray="6 4" filter="url(#card-shadow)"/>
+<rect x="1420" y="936" width="6" height="114" rx="3" fill="#16A34A"/>
+<rect x="1436" y="948" width="36" height="24" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-opacity="0.4"/>
+<text x="1454" y="964" text-anchor="middle" font-size="11" font-weight="700" fill="#14532D">RDS</text>
+<text x="1482" y="965" font-size="13.5" font-weight="700" fill="#0F172A">Redis Broker &amp; Cache</text>
+<rect x="1660" y="946" width="130" height="18" rx="9" fill="#E2E8F0"/>
+<text x="1725" y="958.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">CONFIG / LIVE-GATED</text>
+<text x="1438" y="987" font-size="11.5" fill="#475569">Celery Task Queue · Result Backend · Cache</text>
+<rect x="60" y="1128" width="560" height="114" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="60" y="1128" width="6" height="114" rx="3" fill="#475569"/>
+<rect x="76" y="1140" width="36" height="24" rx="5" fill="#E2E8F0" stroke="#475569" stroke-opacity="0.4"/>
+<text x="94" y="1156" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">CI</text>
+<text x="122" y="1157" font-size="13.5" font-weight="700" fill="#0F172A">GitHub Actions CI &amp; AI Evaluation Harness</text>
+<rect x="510" y="1138" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="560" y="1150.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="78" y="1179" font-size="11.5" fill="#475569">Ruff Lint · 56 Backend Pytest · Vitest · TypeScript · Vite Build</text>
+<text x="78" y="1197" font-size="11.5" fill="#475569">8 Executed AI Eval Gates · Seeded Datasets · Benchmarks</text>
+<rect x="650" y="1128" width="560" height="114" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.8" filter="url(#card-shadow)"/>
+<rect x="650" y="1128" width="6" height="114" rx="3" fill="#475569"/>
+<rect x="666" y="1140" width="36" height="24" rx="5" fill="#E2E8F0" stroke="#475569" stroke-opacity="0.4"/>
+<text x="684" y="1156" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">OBS</text>
+<text x="712" y="1157" font-size="13.5" font-weight="700" fill="#0F172A">Observability &amp; SRE Telemetry</text>
+<rect x="1100" y="1138" width="100" height="18" rx="9" fill="#DCFCE7"/>
+<text x="1150" y="1150.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="668" y="1179" font-size="11.5" fill="#475569">OpenTelemetry Tracing · Prometheus /metrics (Normalized Routes)</text>
+<text x="668" y="1197" font-size="11.5" fill="#475569">Grafana Dashboards &amp; Alert Rules (Docker Compose)</text>
+<rect x="1240" y="1128" width="560" height="114" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 4" filter="url(#card-shadow)"/>
+<rect x="1240" y="1128" width="6" height="114" rx="3" fill="#475569"/>
+<rect x="1256" y="1140" width="36" height="24" rx="5" fill="#E2E8F0" stroke="#475569" stroke-opacity="0.4"/>
+<text x="1274" y="1156" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">K8S</text>
+<text x="1302" y="1157" font-size="13.5" font-weight="700" fill="#0F172A">Docker, Kubernetes, Helm, Terraform &amp; Argo CD</text>
+<rect x="1660" y="1138" width="130" height="18" rx="9" fill="#E2E8F0"/>
+<text x="1725" y="1150.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">CONFIG / LIVE-GATED</text>
+<text x="1258" y="1179" font-size="11.5" fill="#475569">Multi-Stage Non-Root Dockerfiles · Docker Compose Stack</text>
+<text x="1258" y="1197" font-size="11.5" fill="#475569">Helm Chart (HPA/PDB/NetPol/Migrate Job) · Terraform · GitOps</text>
+<rect x="30" y="1282" width="1800" height="154" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="54" y="1308" font-size="12" font-weight="700" fill="#0F172A">ARCHITECTURE LEGEND &amp; VERIFICATION CLASSIFICATION</text>
+<rect x="54" y="1322" width="14" height="14" rx="3" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+<text x="76" y="1333" font-size="11.5" font-weight="600" fill="#334155">Application Services (Blue)</text>
+<rect x="306" y="1322" width="14" height="14" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/>
+<text x="328" y="1333" font-size="11.5" font-weight="600" fill="#334155">Orchestration &amp; Agents (Purple)</text>
+<rect x="558" y="1322" width="14" height="14" rx="3" fill="#F0FDFA" stroke="#0D9488" stroke-width="2"/>
+<text x="580" y="1333" font-size="11.5" font-weight="600" fill="#334155">AI Inference &amp; Gateway (Teal)</text>
+<rect x="810" y="1322" width="14" height="14" rx="3" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+<text x="832" y="1333" font-size="11.5" font-weight="600" fill="#334155">Knowledge &amp; Persistence (Green)</text>
+<rect x="1062" y="1322" width="14" height="14" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+<text x="1084" y="1333" font-size="11.5" font-weight="600" fill="#334155">Engineering Tools &amp; MCP (Amber)</text>
+<rect x="1314" y="1322" width="14" height="14" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+<text x="1336" y="1333" font-size="11.5" font-weight="600" fill="#334155">Security &amp; Governance (Red)</text>
+<rect x="1566" y="1322" width="14" height="14" rx="3" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+<text x="1588" y="1333" font-size="11.5" font-weight="600" fill="#334155">Platform &amp; Infrastructure (Slate)</text>
+<rect x="54" y="1344" width="132" height="18" rx="9" fill="#DCFCE7"/>
+<text x="120" y="1356.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803D">VERIFIED LOCAL</text>
+<text x="200" y="1357" font-size="11.5" fill="#475569">Implemented &amp; executed in local CI/pytest/Vitest (56 backend tests, 8 AI eval gates, Ruff, Vite build).</text>
+<rect x="54" y="1368" width="132" height="18" rx="9" fill="#FEF3C7"/>
+<text x="120" y="1380.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">COMPAT / SIM</text>
+<text x="200" y="1381" font-size="11.5" fill="#475569">Deterministic offline/compatibility runtime verified locally; native CrewAI SDK / live keys optional.</text>
+<rect x="54" y="1392" width="132" height="18" rx="9" fill="#E2E8F0"/>
+<text x="120" y="1404.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">CONFIG / LIVE-GATED</text>
+<text x="200" y="1405" font-size="11.5" fill="#475569">Implemented adapters, Docker Compose, Helm, Terraform &amp; Argo CD; requires live daemons/credentials.</text>
+</svg>

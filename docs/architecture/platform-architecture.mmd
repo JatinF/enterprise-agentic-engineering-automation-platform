@@ -1,0 +1,93 @@
+%% SiliconForge AI — Master 7-Plane Enterprise Architecture
+%% Legend: [V] Verified Local | [S] Simulated / Compatibility Mode | [C] Configured / Live-Service Gated
+flowchart TB
+    %% Semantic Styles
+    classDef app fill:#EFF6FF,stroke:#2563EB,stroke-width:2px,color:#1E3A8A
+    classDef orch fill:#F5F3FF,stroke:#7C3AED,stroke-width:2px,color:#4C1D95
+    classDef ai fill:#F0FDFA,stroke:#0D9488,stroke-width:2px,color:#115E59
+    classDef data fill:#F0FDF4,stroke:#16A34A,stroke-width:2px,color:#14532D
+    classDef tool fill:#FFFBEB,stroke:#D97706,stroke-width:2px,color:#78350F
+    classDef sec fill:#FEF2F2,stroke:#DC2626,stroke-width:2px,stroke-dasharray:5 3,color:#7F1D1D
+    classDef infra fill:#F8FAFC,stroke:#475569,stroke-width:2px,color:#1E293B
+
+    subgraph P1["1. EXPERIENCE PLANE"]
+        UI["React 18 + TypeScript Console [V]<br/>Vite · Tailwind · Vitest"]:::app
+        CLI["REST / SSE & MCP Clients [V]<br/>Automation · CI Triggers · Operators"]:::app
+    end
+
+    subgraph P2["2. CONTROL PLANE (Security & Governance Boundary)"]
+        API["FastAPI Control Plane [V]<br/>REST /api/v1/* · SSE Stream · /ready (503)"]:::app
+        AUTH["Auth & RBAC Boundary [V]<br/>API Keys · HS256 JWT · Rotation · Revocation"]:::sec
+        ISOL["Tenant Isolation & Policies [V]<br/>Principal-Derived Tenant · SoD Approvals · Injection Defense"]:::sec
+    end
+
+    subgraph P3["3. EXECUTION PLANE"]
+        LG["LangGraph StateGraph [V]<br/>Parallel Fan-Out · interrupt()/resume · Checkpoints"]:::orch
+        CREW["CrewAI Adapter [S/C]<br/>Compatibility Runtime [V] · Native SDK [C]"]:::orch
+        SUP["Supervisor + 12-Agent Registry [V]<br/>HW · EDA · SW · CI/CD · K8s · RAG · Incident · Comp · Chg · Eval · Route"]:::orch
+        MCP["MCP 2.x Tool Server [V]<br/>Read-Only Default · RBAC · Trace & Audit"]:::tool
+        HWENG["Hardware & Semiconductor Engine [V/S]<br/>6-Class Fleet · Thermal/ECC · Compat Matrix · Verilog RTL"]:::tool
+        WORKER["Celery Background Worker [C]<br/>Async Queue via Redis"]:::infra
+    end
+
+    subgraph P4["4. INTELLIGENCE PLANE"]
+        GW["Unified ModelGateway [V]<br/>Cost/Latency/Residency Routing · Fallback · Token Ledger"]:::ai
+        OFF["OfflineDeterministicProvider [S]<br/>Zero-Credential CI Adapter"]:::ai
+        CLOUD["Hosted LLM APIs [C]<br/>OpenAI · Anthropic Claude · Google Gemini"]:::ai
+        LOCAL["Self-Hosted Inference [C]<br/>Local Ollama · Optional vLLM"]:::ai
+    end
+
+    subgraph P5["5. KNOWLEDGE PLANE"]
+        ING["EnterpriseRAGManager [V]<br/>HTML/MD/JSON/Text · Tenant Chunk IDs · Dedup & Versioning"]:::data
+        RET["Hybrid Retrieval & Attribution [V]<br/>Dense + BM25 + Multi-Query RRF · Claim Attribution (No Fake Citations)"]:::data
+        VDB["Vector Stores [V/C]<br/>InMemory [V] · Weaviate gRPC / Milvus / Pinecone [C]"]:::data
+    end
+
+    subgraph P6["6. DATA PLANE"]
+        DB["SQLAlchemy Persistence + Alembic [V/C]<br/>Workflow Ownership · Approvals · Doc Versions · SQLite [V] / Postgres [C]"]:::data
+        CKPT["LangGraph Checkpoints [V/C]<br/>AsyncBridgeSqliteSaver [V] · AsyncBridgePostgresSaver [C]"]:::data
+        AUDIT["Tamper-Evident Audit Log [V]<br/>SHA-256 Hash Chain · verify_chain()"]:::sec
+        REDIS["Redis Broker & Cache [C]<br/>Celery Queue · Distributed State"]:::data
+    end
+
+    subgraph P7["7. PLATFORM & RELIABILITY PLANE"]
+        CONT["Containers & IaC [C]<br/>Docker Compose · Helm Chart · Terraform · Argo CD"]:::infra
+        CI["GitHub Actions CI & Eval Gates [V]<br/>Ruff · 56 Pytest · 8 AI Eval Gates · Vitest · Vite Build"]:::infra
+        OBS["Observability Stack [V/C]<br/>OpenTelemetry Traces · Prometheus /metrics [V] · Grafana [C]"]:::infra
+    end
+
+    %% Core Request & Control Flows
+    UI -->|"HTTPS / SSE"| API
+    CLI -->|"REST / Bearer / X-API-Key"| API
+    API --> AUTH --> ISOL
+    ISOL -->|"Pre-Register Ownership (Fail-Closed)"| DB
+    ISOL -->|"Execute / Stream / Resume"| LG
+    ISOL -->|"Runtime Selector"| CREW
+    ISOL -->|"Async Dispatch"| WORKER
+
+    %% Execution Flows
+    LG --> SUP
+    CREW --> SUP
+    SUP --> HWENG
+    SUP --> MCP
+    SUP -->|"Model-Assisted Reasoning"| GW
+    SUP -->|"Grounded Knowledge"| ING
+    LG <-->|"Durable State & Interrupts"| CKPT
+    WORKER <--> REDIS
+
+    %% Intelligence Flows
+    GW --> OFF
+    GW -.->|"Live API Keys"| CLOUD
+    GW -.->|"Local Endpoint"| LOCAL
+
+    %% Knowledge Flows
+    ING --> RET --> VDB
+    RET -->|"Live Synthesis"| GW
+    ING -->|"Doc Versions"| DB
+
+    %% Governance & Observability Flows
+    AUTH -->|"Hash-Chained Events"| AUDIT
+    MCP -->|"Tool Audit"| AUDIT
+    API -->|"Normalized Route Metrics & Traces"| OBS
+    CI -.->|"Validates"| API
+    CONT -.->|"Deploys"| API

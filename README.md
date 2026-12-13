@@ -1,4 +1,4 @@
-# enterprise-agentic-engineering-automation-platform
+# SiliconForge AI
 
 Enterprise agentic AI engineering platform for hardware, semiconductor and software automation using LangGraph, CrewAI, Python, FastAPI, React, Pinecone, Weaviate, Milvus, Kubernetes, MCP, hybrid RAG and evaluation-driven development.
 

@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint for enterprise-agentic-engineering-automation-platform."""
+"""FastAPI application entrypoint for siliconforge-ai."""
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

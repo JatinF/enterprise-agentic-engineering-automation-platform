@@ -1,4 +1,4 @@
-# enterprise-agentic-engineering-automation-platform
+# siliconforge-ai
 
 ## Security
 

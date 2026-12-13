@@ -1,4 +1,4 @@
-## enterprise-agentic-engineering-automation-platform Makefile
+## siliconforge-ai Makefile
 
 .PHONY: help install dev test benchmark docs
 

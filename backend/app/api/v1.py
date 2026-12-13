@@ -1,4 +1,4 @@
-"""API v1 routes for enterprise-agentic-engineering-automation-platform."""
+"""API v1 routes for siliconforge-ai."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import List

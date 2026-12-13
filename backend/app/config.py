@@ -1,4 +1,4 @@
-"""Configuration settings for the enterprise-agentic-engineering-automation-platform."""
+"""Configuration settings for siliconforge-ai."""
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigurator

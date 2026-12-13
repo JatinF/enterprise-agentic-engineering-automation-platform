@@ -1,4 +1,4 @@
-# Contributing to enterprise-agentic-engineering-automation-platform
+# Contributing to siliconforge-ai
 
 ## Development Workflow
 

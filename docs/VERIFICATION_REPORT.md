@@ -1,47 +1,39 @@
-# SiliconForge AI — Engineering Verification Report
+# SiliconForge AI — Engineering Verification Report & Traceability Matrix
 
 **Date:** 2026-12-13  
-**Runtime:** Python 3.12.10 (`pytest 9.1.1`, `ruff 0.17.6`, `langgraph 1.2.16`, `fastapi 0.150.0`), Node.js / Vite 5.4.10 / TypeScript 5.6.3
+**Runtime:** Python 3.12.10 (`pytest 9.1.1`, `ruff 0.17.6`, `langgraph 1.2.16`, `fastapi 0.150.0`, `alembic`, `mcp 2.x`, `opentelemetry`), Node.js / TypeScript 5.6.3 / Vite 5.4.10 / Vitest 2.1.4
 
-This report records objective, reproducible verification results and clearly separates locally verified software from simulated integrations and live external services not executed in this environment.
-
----
-
-## 1. Verified Locally (Executed & Passed)
-
-| Check | Command | Result |
-|-------|---------|--------|
-| **Backend Unit & Integration Suite** | `pytest backend/tests/ -m "not live_llm" -v` | **43 passed**, 0 failed, 1 deselected (`@pytest.mark.live_llm`) in 1.74s |
-| **Backend Static Lint** | `ruff check backend/app/api backend/app/domain backend/app/llm backend/app/orchestration backend/app/security backend/app/main.py backend/app/worker.py backend/app/agents/base.py backend/app/agents/registry.py backend/app/agents/supervisor` | **All checks passed** (`exit 0`) |
-| **Frontend Typecheck** | `cd frontend && npm run typecheck` | **0 TypeScript errors** (`exit 0`) |
-| **Frontend Production Build** | `cd frontend && npm run build` | **Built cleanly** (`dist/assets/index-*.js` 151.74 kB, 1.93s, `exit 0`) |
-| **Orchestration Comparative Benchmark** | `python -m backend.app.orchestration.benchmarks` | **Passed** — `engineering_triage` (3 agents): LangGraph `7.64ms` (parallel), CrewAI sequential `0.28ms`, CrewAI hierarchical `0.20ms` |
-
-### Verified Functional Capabilities
-
-- **API & Observability:** FastAPI v1 routes mounted cleanly without duplicate prefixes; live `/health`, `/ready`, and Prometheus `/metrics` exposition verified via `TestClient`.
-- **Security & Governance:** API-key authentication, HS256 JWT issuance & tamper rejection, role-based access control (`401`/`403` enforcement across `viewer`, `engineer`, `approver`), sliding-window rate limiting, and SQLite append-only audit persistence verified across DB reopen.
-- **Native LangGraph Orchestration:** Native `StateGraph` parallel agent dispatch (timed concurrency), conditional routing, human approval `interrupt()` / `Command(resume=...)`, durable SQLite checkpointing surviving orchestrator restart, cancellation, retries, streaming updates, and strict required-agent failure propagation.
-- **CrewAI Orchestration Adapter:** Sequential and hierarchical processes over shared `AgentRegistry` tools, runtime framework factory (`create_orchestrator`), explicit capability discovery, and honest `NotImplementedError` on unsupported checkpoint resume.
-- **Unified LLM Gateway (Offline Mode):** Routing, structured JSON outputs, tool calling, streaming chunks, retry & provider fallback, context compaction, SHA-256 prompt versioning, token ledger, and provider health tracking — explicitly tagged `execution_mode="offline_deterministic"`.
-- **12 Engineering Agents:** Full registry coverage with typed capability specs, tool contracts, authorization enforcement, trace IDs, timeout controls, and documented limitations.
-- **Semiconductor Hardware Domain:** All 6 inventory classes (servers, GPUs, CPUs, NICs/switches, storage), thermal/power/fan/GPU-utilization/ECC anomaly evaluation, firmware & driver compatibility matrices, and transitive hardware-to-software blast-radius BFS without fabricated telemetry.
-- **React + TypeScript Console:** Full `src/main.tsx` and `src/App.tsx` operator console wired to `/api/v1/*` endpoints with clean TypeScript compilation and Vite production bundle.
+This report documents objective, reproducible verification outcomes and classifies every capability strictly by observed execution evidence.
 
 ---
 
-## 2. Simulated / Offline Adapters
+## 1. Executed Verification Suites
 
-- **LLM Gateway (`llm_mode="offline"`):** Uses `OfflineDeterministicProvider` (`execution_mode="offline_deterministic"`) for credential-free CI. Never reported as live hosted model inference.
-- **Synthetic Hardware Fleet:** `build_synthetic_fleet()` provides deterministic multi-rack cluster data (`synthetic=True`) for reproducible local testing and demonstrations.
-- **In-Memory Vector Store:** Default RAG tests use `InMemoryVectorStore` with deterministic `HashingEmbedder`.
+| Suite | Command | Outcome |
+|-------|---------|---------|
+| **Backend Unit, Security, MCP, RAG, Alembic & E2E Tests** | `pytest backend/tests/ -m "not live_llm" -v` | **51 passed**, 0 failed, 1 deselected (`@pytest.mark.live_llm`) |
+| **Backend Static Lint** | `ruff check backend/app/...` | **All checks passed** (`exit 0`) |
+| **AI Evaluation & Regression Gates** | `python evaluations/run_eval.py` | **Passed** (6/6 gates: routing 1.0, groundedness >= 0.8, citations valid, refusal correct, tool accuracy 1.0, security detection 1.0) |
+| **Orchestration Benchmark** | `python -m backend.app.orchestration.benchmarks` | **Passed** (LangGraph parallel vs. CrewAI sequential/hierarchical) |
+| **Frontend Unit / Integration Tests** | `cd frontend && npx vitest run` | **1 passed**, 0 failed (`exit 0`) |
+| **Frontend TypeScript Check** | `cd frontend && npm run typecheck` | **0 errors** (`exit 0`) |
+| **Frontend Production Bundle** | `cd frontend && npm run build` | **Built cleanly** (`exit 0`) |
 
 ---
 
-## 3. Pending Live External Environment Verification
+## 2. Requirements Traceability Matrix
 
-The following capabilities are implemented in code and configuration but were **not executed against live external services** in this local run:
-
-1. **Hosted LLM Providers (`@pytest.mark.live_llm`):** OpenAI, Anthropic Claude, and Google Gemini adapters require live API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`). Run `pytest backend/tests/test_llm_gateway.py -m live_llm -v` once credentials are exported.
-2. **Optional `crewai` PyPI Package:** `crewai` is an optional dependency (`pip install -e ".[crewai]"`). Native `crewai.Agent`/`Crew` construction is implemented and guarded by `CREWAI_SDK_AVAILABLE`.
-3. **Containerized Stack & External Databases:** `docker compose up -d --build` (PostgreSQL `PostgresSaver`, Redis/Celery worker, Weaviate gRPC, Milvus+etcd+MinIO, Prometheus, Grafana) and Kubernetes/Helm deployments require a running Docker/K8s daemon.
+| Domain | Implementation Files | Verification Test / Command | Classification | Notes / Limitations |
+|--------|----------------------|-----------------------------|----------------|---------------------|
+| **Native LangGraph Orchestration** | `backend/app/orchestration/langgraph_adapter/__init__.py`, `checkpointer.py` | `backend/tests/test_langgraph_orchestration.py` | **Implemented & Verified (Local)** | Parallel execution, `interrupt()` / `Command(resume=...)`, SQLite durable restart, SSE streaming, cancellation, retries, required-agent failure propagation verified. Live PostgreSQL `PostgresSaver` requires running Postgres service. |
+| **CrewAI Orchestration Adapter** | `backend/app/orchestration/crewai_adapter/__init__.py`, `benchmarks.py` | `backend/tests/test_crewai_orchestration.py` | **Partially Implemented (Compatibility Verified; Native SDK Blocked Locally)** | Sequential & hierarchical processes over shared `AgentRegistry` tools verified. Optional `crewai` PyPI package is not installed in this local Python 3.12 environment (`crewai_sdk_installed: false`). |
+| **Security, Tenant Isolation & Governance** | `backend/app/security/{auth,audit,rate_limit,sanitizer}.py`, `backend/app/api/v1.py` | `backend/tests/test_security_and_audit.py`, `test_enterprise_e2e_and_mcp.py` | **Implemented & Verified (Local)** | Principal-derived `tenant_id`/approver, cross-tenant workflow & RAG isolation, requester/approver SoD, JWT key rotation + issuer + revocation, prompt injection defense, secret redaction, path traversal guard, rate limiting, and SHA-256 hash-chained tamper-evident audit verified. Redis distributed limiter requires live Redis. |
+| **Unified LLM Gateway** | `backend/app/llm/{models,prompts,providers,gateway}.py` | `backend/tests/test_llm_gateway.py` | **Implemented & Verified (Offline); Live Hosted Unverified** | Routing, fallback, retries, structured outputs, tool calling, streaming, prompt caching flags, context compaction, prompt versioning, and token accounting verified in `offline_deterministic` mode. Live OpenAI/Anthropic/Gemini calls require API keys (`pytest -m live_llm`). |
+| **Enterprise RAG & Vector Stores** | `backend/app/rag/{pipeline,enterprise}.py`, `backend/app/vectorstores/` | `backend/tests/test_rag_and_agents.py`, `test_enterprise_e2e_and_mcp.py` | **Implemented & Verified (In-Memory); External Vector DBs Unverified** | Multi-format ingestion (HTML/Markdown/JSON/text), SHA-256 deduplication, document versioning, synchronized BM25+vector deletion, multi-query expansion, and ModelGateway synthesis verified. Live Weaviate/Milvus/Pinecone/SentenceTransformers require running services and optional packages. |
+| **Model Context Protocol (MCP)** | `backend/app/mcp/server.py` | `backend/tests/test_enterprise_e2e_and_mcp.py` | **Implemented & Verified (Local)** | Native `mcp` 2.x `MCPServer` wiring, read-only default, RBAC enforcement, argument validation, trace IDs, and audit logging verified. |
+| **Semiconductor & Hardware Automation** | `backend/app/domain/hardware/`, `datasets/rtl/axi_pipeline_alu.v` | `backend/tests/test_hardware_domain.py` | **Implemented & Verified (Synthetic Fleet)** | All 6 hardware classes, thermal/power/fan/GPU/ECC anomalies, firmware/driver compatibility matrices, blast-radius BFS, and reference Verilog ALU verified. External EDA tools (`yosys`, `verilator`, `iverilog`) are not installed locally. |
+| **Persistence & Alembic Migrations** | `backend/app/db/models.py`, `alembic.ini`, `migrations/` | `test_alembic_real_migration_creates_all_tables` | **Implemented & Verified (SQLite)** | Real `alembic upgrade head` DDL creates all 4 tables. Live PostgreSQL migration requires Postgres daemon. |
+| **Readiness, Lifespan & Observability** | `backend/app/main.py`, `backend/app/observability/tracing.py` | `backend/tests/test_api_and_startup.py` | **Implemented & Verified (Local)** | Lifespan hooks, real dependency `/ready` probe (503 on failure), normalized route-template Prometheus labels, and OpenTelemetry tracing verified. |
+| **React + TypeScript Console** | `frontend/src/{main,App,App.test}.tsx`, `frontend/src/services/` | `npx vitest run`, `npm run typecheck`, `npm run build` | **Implemented & Verified (Local Build & Unit Test)** | Typecheck, Vite production build, and React Testing Library test verified. Playwright browser E2E requires running full stack. |
+| **Datasets & AI Evaluation Harness** | `scripts/generate_datasets.py`, `evaluations/run_eval.py` | `test_seeded_dataset_reproducibility_and_ai_eval_gates` | **Implemented & Verified (Local)** | Fixed-seed deterministic dataset generation with SHA-256 manifests (`dev`/`standard`/`stress` profiles) and 6-gate AI evaluation harness verified. |
+| **Docker, Helm, Terraform & GitOps** | `Dockerfile`, `docker-compose.yml`, `infrastructure/{helm,terraform,gitops}/` | Static authoring & CI workflow (`.github/workflows/ci.yml`) | **Implemented — Unverified Locally (Toolchain Absent)** | `docker`, `helm`, `terraform`, and `kubectl` CLIs are not installed in this workstation environment; container builds and cluster deployments must be verified in a Docker/K8s environment. |

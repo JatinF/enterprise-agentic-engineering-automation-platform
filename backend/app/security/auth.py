@@ -1,4 +1,4 @@
-"""API key and HMAC-SHA256 JWT authentication + RBAC dependencies for FastAPI."""
+"""API key and HMAC-SHA256 JWT authentication, key rotation, revocation, issuer checks & RBAC."""
 
 from __future__ import annotations
 
@@ -6,13 +6,17 @@ import base64
 import hashlib
 import hmac
 import json
+import threading
 import time
-from typing import Callable, Dict, List, Optional
+import uuid
+from typing import Callable, Dict, List, Optional, Sequence
 
 from fastapi import Depends, Header, HTTPException, status
 from pydantic import BaseModel, Field
 
 from ..config import Settings, get_settings
+
+JWT_ISSUER = "siliconforge-ai"
 
 
 class Principal(BaseModel):
@@ -23,9 +27,43 @@ class Principal(BaseModel):
     tenant_id: str = "default"
     auth_method: str = "anonymous_dev"
     roles: List[str] = Field(default_factory=list)
+    jti: Optional[str] = None
 
     def effective_roles(self) -> List[str]:
         return sorted(set([self.role, *self.roles]))
+
+
+class TokenRevocationStore:
+    """Thread-safe JWT revocation & active session registry."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._revoked: Dict[str, int] = {}
+
+    def revoke(self, jti: str, exp: int = 0) -> None:
+        with self._lock:
+            self._revoked[jti] = exp or int(time.time()) + 86400
+
+    def is_revoked(self, jti: Optional[str]) -> bool:
+        if not jti:
+            return False
+        now = int(time.time())
+        with self._lock:
+            expired = [k for k, v in self._revoked.items() if v < now]
+            for k in expired:
+                del self._revoked[k]
+            return jti in self._revoked
+
+    def clear(self) -> None:
+        with self._lock:
+            self._revoked.clear()
+
+
+_REVOCATION_STORE = TokenRevocationStore()
+
+
+def get_revocation_store() -> TokenRevocationStore:
+    return _REVOCATION_STORE
 
 
 def _b64url_encode(data: bytes) -> str:
@@ -43,15 +81,20 @@ def create_jwt_token(
     tenant_id: str = "default",
     secret_key: Optional[str] = None,
     audience: Optional[str] = None,
+    issuer: str = JWT_ISSUER,
+    kid: str = "primary",
     ttl_seconds: int = 3600,
 ) -> str:
-    """Issue a signed HS256 JWT token using Python standard library primitives."""
+    """Issue a signed HS256 JWT token with jti, iss, aud, and kid."""
     cfg = get_settings()
     key = (secret_key or cfg.secret_key).encode("utf-8")
     aud = audience or cfg.jwt_audience
     now = int(time.time())
-    header = {"alg": "HS256", "typ": "JWT"}
+    jti = f"jti_{uuid.uuid4().hex[:16]}"
+    header = {"alg": "HS256", "typ": "JWT", "kid": kid}
     payload = {
+        "jti": jti,
+        "iss": issuer,
         "sub": subject,
         "role": role,
         "tenant_id": tenant_id,
@@ -69,20 +112,29 @@ def create_jwt_token(
 def verify_jwt_token(
     token: str,
     secret_key: Optional[str] = None,
+    fallback_keys: Sequence[str] = (),
     audience: Optional[str] = None,
+    issuer: str = JWT_ISSUER,
 ) -> Principal:
-    """Verify an HS256 JWT token signature, expiration, and audience."""
+    """Verify HS256 JWT signature (with key-rotation fallback), expiration, issuer, audience & revocation."""
     cfg = get_settings()
-    key = (secret_key or cfg.secret_key).encode("utf-8")
+    primary_key = secret_key or cfg.secret_key
+    candidate_keys = [primary_key, *fallback_keys]
     expected_aud = audience or cfg.jwt_audience
+
     parts = token.split(".")
     if len(parts) != 3:
         raise ValueError("Malformed JWT token")
     h_seg, p_seg, s_seg = parts
     signing_input = f"{h_seg}.{p_seg}".encode("ascii")
-    expected_sig = hmac.new(key, signing_input, hashlib.sha256).digest()
     actual_sig = _b64url_decode(s_seg)
-    if not hmac.compare_digest(expected_sig, actual_sig):
+
+    valid_sig = any(
+        hmac.compare_digest(hmac.new(k.encode("utf-8"), signing_input, hashlib.sha256).digest(), actual_sig)
+        for k in candidate_keys
+        if k
+    )
+    if not valid_sig:
         raise ValueError("Invalid JWT signature")
 
     payload = json.loads(_b64url_decode(p_seg).decode("utf-8"))
@@ -90,6 +142,11 @@ def verify_jwt_token(
         raise ValueError("JWT token expired")
     if expected_aud and payload.get("aud") != expected_aud:
         raise ValueError("JWT audience mismatch")
+    if issuer and payload.get("iss") != issuer:
+        raise ValueError("JWT issuer mismatch")
+    jti = payload.get("jti")
+    if _REVOCATION_STORE.is_revoked(jti):
+        raise ValueError("JWT token has been revoked")
 
     role = str(payload.get("role", "viewer"))
     return Principal(
@@ -98,6 +155,7 @@ def verify_jwt_token(
         tenant_id=str(payload.get("tenant_id", "default")),
         auth_method="jwt",
         roles=[role],
+        jti=jti,
     )
 
 
@@ -129,13 +187,7 @@ async def get_current_principal(
     x_api_key: Optional[str] = Header(default=None),
     cfg: Settings = Depends(get_settings),
 ) -> Principal:
-    """Authenticate caller via X-API-Key or Bearer JWT.
-
-    In development/test with no API_KEYS configured and no credentials sent,
-    returns a local engineer principal so local workflows remain frictionless.
-    Whenever API_KEYS is configured or environment=='production', valid credentials
-    are strictly required.
-    """
+    """Authenticate caller via X-API-Key or Bearer JWT."""
     configured_keys = parse_api_keys(cfg.api_keys)
 
     if x_api_key:

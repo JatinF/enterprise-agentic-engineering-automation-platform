@@ -7,7 +7,6 @@ from typing import Any, Dict, List, Optional
 from ...llm.gateway import ModelGateway, get_default_gateway
 from ...llm.models import LLMMessage, LLMRequest
 
-
 DOMAIN_ROUTING_KEYWORDS: Dict[str, List[str]] = {
     "hardware-engineering-agent": ["hardware", "server", "gpu", "cpu", "nic", "switch", "storage", "fan", "thermal", "ecc", "firmware", "driver", "telemetry", "fleet"],
     "semiconductor-eda-agent": ["eda", "timing", "rtl", "verilog", "systemverilog", "synthesis", "slack", "hold", "setup"],

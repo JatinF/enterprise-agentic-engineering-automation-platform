@@ -8,10 +8,12 @@ from typing import Any, Dict
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 from .api.v1 import router as v1_router
 from .config import settings
+from .security.rate_limit import get_rate_limiter
 
 APP_VERSION = "0.2.0"
 _START_TIME = time.monotonic()
@@ -28,15 +30,14 @@ HTTP_REQUEST_LATENCY = Histogram(
 )
 
 app = FastAPI(
-    title="SiliconForge AI — Enterprise Agentic Engineering Automation Platform",
-    description="Full-stack agentic AI platform for hardware, semiconductor and software engineering automation",
+    title="SiliconForge AI — Enterprise Agentic Engineering Intelligence Platform",
+    description="Intelligent Automation Across Hardware, Software and Infrastructure",
     version=APP_VERSION,
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
 )
 
-# CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -45,7 +46,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Trusted host middleware
 if settings.trusted_hosts:
     app.add_middleware(
         TrustedHostMiddleware,
@@ -54,17 +54,36 @@ if settings.trusted_hosts:
 
 
 @app.middleware("http")
-async def metrics_middleware(request: Request, call_next):
+async def security_and_metrics_middleware(request: Request, call_next):
+    path = request.url.path
     start = time.perf_counter()
+
+    if path.startswith("/api/v1/"):
+        client_key = request.headers.get("x-api-key") or (request.client.host if request.client else "unknown")
+        allowed, remaining, retry_after = get_rate_limiter().check(client_key)
+        if not allowed:
+            HTTP_REQUESTS_TOTAL.labels(method=request.method, path=path, status="429").inc()
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Rate limit exceeded"},
+                headers={"Retry-After": str(retry_after)},
+            )
+    else:
+        remaining = None
+
     response = await call_next(request)
     elapsed = time.perf_counter() - start
-    path = request.url.path
     HTTP_REQUESTS_TOTAL.labels(
         method=request.method,
         path=path,
         status=str(response.status_code),
     ).inc()
     HTTP_REQUEST_LATENCY.labels(method=request.method, path=path).observe(elapsed)
+
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    if remaining is not None:
+        response.headers["X-RateLimit-Remaining"] = str(remaining)
     return response
 
 

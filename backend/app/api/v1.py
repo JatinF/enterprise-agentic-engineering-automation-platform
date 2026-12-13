@@ -1,13 +1,20 @@
-"""API v1 routes for siliconforge-ai."""
+"""API v1 routes for siliconforge-ai with RBAC, JWT issuance, and immutable audit logging."""
 
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
-from ..config import settings
+from ..config import Settings, get_settings, settings
+from ..security import (
+    Principal,
+    create_jwt_token,
+    get_audit_logger,
+    get_current_principal,
+    require_roles,
+)
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
 
@@ -52,9 +59,12 @@ class LLMGenerateRequest(BaseModel):
     preferred_model: Optional[str] = None
 
 
+class TokenIssueRequest(BaseModel):
+    ttl_seconds: int = Field(3600, ge=60, le=86400)
+
+
 @router.get("/health", include_in_schema=False)
 async def api_health() -> Dict[str, Any]:
-    """API v1 liveness endpoint."""
     return {
         "status": "healthy",
         "service": "siliconforge-ai",
@@ -64,7 +74,6 @@ async def api_health() -> Dict[str, Any]:
 
 @router.get("/ready", include_in_schema=False)
 async def api_ready() -> Dict[str, Any]:
-    """API v1 readiness endpoint."""
     return {
         "status": "ready",
         "service": "siliconforge-ai",
@@ -72,6 +81,49 @@ async def api_ready() -> Dict[str, Any]:
         "vector_backend": settings.vector_backend,
         "llm_mode": settings.llm_mode,
     }
+
+
+@router.post("/auth/token")
+async def issue_token(
+    req: TokenIssueRequest,
+    principal: Principal = Depends(get_current_principal),
+    cfg: Settings = Depends(get_settings),
+) -> Dict[str, Any]:
+    """Exchange a valid API key or existing session for a signed HS256 JWT."""
+    token = create_jwt_token(
+        subject=principal.subject,
+        role=principal.role,
+        tenant_id=principal.tenant_id,
+        secret_key=cfg.secret_key,
+        audience=cfg.jwt_audience,
+        ttl_seconds=req.ttl_seconds,
+    )
+    get_audit_logger().record(
+        actor=principal.subject,
+        action="auth.issue_token",
+        resource="jwt",
+        tenant_id=principal.tenant_id,
+        details={"role": principal.role, "ttl_seconds": req.ttl_seconds},
+    )
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "subject": principal.subject,
+        "role": principal.role,
+        "tenant_id": principal.tenant_id,
+    }
+
+
+@router.get("/audit")
+async def list_audit_entries(
+    limit: int = Query(50, ge=1, le=500),
+    tenant_id: Optional[str] = Query(None),
+    principal: Principal = Depends(require_roles("engineer", "approver", "auditor", "admin")),
+) -> Dict[str, Any]:
+    """Return append-only audit trail entries."""
+    effective_tenant = tenant_id if "admin" in principal.effective_roles() else principal.tenant_id
+    entries = get_audit_logger().list_entries(tenant_id=effective_tenant, limit=limit)
+    return {"count": len(entries), "entries": [e.model_dump() for e in entries]}
 
 
 @router.get("/orchestration/capabilities")
@@ -86,7 +138,10 @@ async def get_orchestration_capabilities() -> Dict[str, Any]:
 
 
 @router.post("/workflows/execute")
-async def execute_workflow(req: WorkflowExecuteRequest) -> Dict[str, Any]:
+async def execute_workflow(
+    req: WorkflowExecuteRequest,
+    principal: Principal = Depends(require_roles("engineer", "operator", "admin")),
+) -> Dict[str, Any]:
     """Execute an engineering workflow through the selected orchestrator."""
     from ..orchestration import get_shared_orchestrator
 
@@ -96,10 +151,29 @@ async def execute_workflow(req: WorkflowExecuteRequest) -> Dict[str, Any]:
         "task": req.task,
         "tenant_id": req.tenant_id,
         "require_human_approval": req.require_approval,
+        "actor": principal.subject,
+        "actor_roles": principal.effective_roles(),
     }
     try:
-        return await orch.execute(req.workflow, ctx)
+        res = await orch.execute(req.workflow, ctx)
+        get_audit_logger().record(
+            actor=principal.subject,
+            action="workflow.execute",
+            resource=res.get("execution_id", req.workflow),
+            outcome="success" if res.get("status") != "failed" else "failure",
+            tenant_id=req.tenant_id,
+            details={"workflow": req.workflow, "status": res.get("status"), "framework": res.get("framework")},
+        )
+        return res
     except Exception as exc:
+        get_audit_logger().record(
+            actor=principal.subject,
+            action="workflow.execute",
+            resource=req.workflow,
+            outcome="failure",
+            tenant_id=req.tenant_id,
+            details={"error": str(exc)},
+        )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Workflow execution failed: {exc}",
@@ -107,16 +181,29 @@ async def execute_workflow(req: WorkflowExecuteRequest) -> Dict[str, Any]:
 
 
 @router.post("/workflows/{execution_id}/resume")
-async def resume_workflow(execution_id: str, req: WorkflowResumeRequest) -> Dict[str, Any]:
-    """Resume an interrupted workflow execution."""
+async def resume_workflow(
+    execution_id: str,
+    req: WorkflowResumeRequest,
+    principal: Principal = Depends(require_roles("approver", "admin")),
+) -> Dict[str, Any]:
+    """Resume an interrupted workflow execution (requires approver or admin role)."""
     from ..orchestration import get_shared_orchestrator
 
     orch = get_shared_orchestrator(req.orchestrator or settings.orchestrator)
     try:
-        return await orch.resume(
+        res = await orch.resume(
             execution_id,
             approval={"approved": req.approved, "approver": req.approver, "comment": req.comment},
         )
+        get_audit_logger().record(
+            actor=principal.subject,
+            action="workflow.resume",
+            resource=execution_id,
+            outcome="success",
+            tenant_id=principal.tenant_id,
+            details={"approved": req.approved, "approver": req.approver, "status": res.get("status")},
+        )
+        return res
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except NotImplementedError as exc:
@@ -127,6 +214,7 @@ async def resume_workflow(execution_id: str, req: WorkflowResumeRequest) -> Dict
 async def cancel_workflow(
     execution_id: str,
     orchestrator: Optional[str] = Query(None),
+    principal: Principal = Depends(require_roles("engineer", "operator", "admin")),
 ) -> Dict[str, Any]:
     """Cancel an active or interrupted workflow execution."""
     from ..orchestration import get_shared_orchestrator
@@ -138,6 +226,12 @@ async def cancel_workflow(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Execution not found or not cancellable: {execution_id}",
         )
+    get_audit_logger().record(
+        actor=principal.subject,
+        action="workflow.cancel",
+        resource=execution_id,
+        tenant_id=principal.tenant_id,
+    )
     return {"execution_id": execution_id, "cancelled": True}
 
 
@@ -169,7 +263,11 @@ async def list_agents() -> Dict[str, Any]:
 
 
 @router.post("/agents/{agent_name}/execute")
-async def execute_agent(agent_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+async def execute_agent(
+    agent_name: str,
+    payload: Dict[str, Any],
+    principal: Principal = Depends(require_roles("engineer", "operator", "admin")),
+) -> Dict[str, Any]:
     """Execute a specific registered engineering agent."""
     from ..agents.registry import get_default_registry
 
@@ -181,13 +279,32 @@ async def execute_agent(agent_name: str, payload: Dict[str, Any]) -> Dict[str, A
             detail=f"Unknown agent: {agent_name}",
         )
     try:
-        return await agent.execute(payload)
+        res = await agent.execute(
+            {
+                **payload,
+                "actor": principal.subject,
+                "actor_roles": principal.effective_roles(),
+                "tenant_id": payload.get("tenant_id", principal.tenant_id),
+            }
+        )
+        get_audit_logger().record(
+            actor=principal.subject,
+            action="agent.execute",
+            resource=agent_name,
+            outcome="success" if res.get("status") != "unauthorized" else "denied",
+            tenant_id=principal.tenant_id,
+            details={"operation": payload.get("operation", "default"), "status": res.get("status")},
+        )
+        return res
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
 @router.post("/knowledge/ingest")
-async def ingest_knowledge(req: KnowledgeIngestRequest) -> Dict[str, Any]:
+async def ingest_knowledge(
+    req: KnowledgeIngestRequest,
+    principal: Principal = Depends(require_roles("engineer", "admin")),
+) -> Dict[str, Any]:
     """Ingest engineering documentation into the hybrid RAG pipeline."""
     from ..agents.registry import get_default_registry
 
@@ -198,9 +315,17 @@ async def ingest_knowledge(req: KnowledgeIngestRequest) -> Dict[str, Any]:
         )
     agent = get_default_registry().get("knowledge-agent")
     assert agent is not None
-    return await agent.execute(
+    res = await agent.execute(
         {"operation": "ingest", "source": req.source, "text": req.text, "metadata": req.metadata}
     )
+    get_audit_logger().record(
+        actor=principal.subject,
+        action="knowledge.ingest",
+        resource=req.source,
+        tenant_id=principal.tenant_id,
+        details={"chunks": res.get("chunks", 0)},
+    )
+    return res
 
 
 @router.post("/knowledge/query")
@@ -222,7 +347,10 @@ async def query_knowledge(req: KnowledgeQueryRequest) -> Dict[str, Any]:
 
 
 @router.post("/llm/generate")
-async def llm_generate(req: LLMGenerateRequest) -> Dict[str, Any]:
+async def llm_generate(
+    req: LLMGenerateRequest,
+    principal: Principal = Depends(require_roles("engineer", "operator", "admin")),
+) -> Dict[str, Any]:
     """Execute a routed LLM request through the unified model gateway."""
     from ..llm.gateway import get_default_gateway
     from ..llm.models import LLMMessage, LLMRequest
@@ -240,6 +368,7 @@ async def llm_generate(req: LLMGenerateRequest) -> Dict[str, Any]:
         local_only=req.local_only,
         requires_tools=req.requires_tools,
         preferred_model=req.preferred_model,
+        tenant_id=principal.tenant_id,
     )
     response = await gateway.generate(request)
     return response.model_dump()
@@ -261,9 +390,34 @@ async def list_llm_models() -> Dict[str, Any]:
 
 @router.get("/hardware/fleet/summary")
 async def hardware_fleet_summary() -> Dict[str, Any]:
-    """Return synthetic/registered hardware fleet inventory and health summary."""
+    """Return hardware fleet inventory and health summary."""
     from ..agents.registry import get_default_registry
 
     hw_agent = get_default_registry().get("hardware-engineering-agent")
     assert hw_agent is not None
     return await hw_agent.execute({"operation": "fleet_summary"})
+
+
+@router.get("/hardware/inventory")
+async def hardware_inventory(
+    asset_class: Optional[str] = Query(None),
+    rack: Optional[str] = Query(None),
+) -> Dict[str, Any]:
+    """Query structured hardware inventory across servers, GPUs, CPUs, NICs, switches, and storage."""
+    from ..agents.registry import get_default_registry
+
+    hw_agent = get_default_registry().get("hardware-engineering-agent")
+    assert hw_agent is not None
+    return await hw_agent.execute({"operation": "query_inventory", "asset_class": asset_class, "rack": rack})
+
+
+@router.get("/hardware/compatibility")
+async def hardware_compatibility() -> Dict[str, Any]:
+    """Run firmware and driver compatibility validation against registered fleet."""
+    from ..agents.registry import get_default_registry
+
+    hw_agent = get_default_registry().get("hardware-engineering-agent")
+    assert hw_agent is not None
+    fw = await hw_agent.execute({"operation": "check_firmware"})
+    drv = await hw_agent.execute({"operation": "check_drivers"})
+    return {"firmware": fw["report"], "drivers": drv["report"]}

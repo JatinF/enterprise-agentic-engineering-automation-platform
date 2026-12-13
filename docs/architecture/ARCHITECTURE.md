@@ -1,6 +1,8 @@
-# SiliconForge AI — Enterprise Architecture
+# SiliconForge AI — Enterprise Agentic Engineering Intelligence Platform
 
-This document describes the verified reference architecture of **SiliconForge AI** across its API gateway, dual orchestration layer (LangGraph + CrewAI), twelve-agent registry, unified LLM provider gateway, hybrid RAG pipeline, and semiconductor hardware automation engine.
+*Intelligent Automation Across Hardware, Software and Infrastructure*
+
+This document describes the verified reference architecture of **SiliconForge AI** (an independent open-source engineering platform built with test-driven and evaluation-driven development and evidence-based engineering verification).
 
 ---
 

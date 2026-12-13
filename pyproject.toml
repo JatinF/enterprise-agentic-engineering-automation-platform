@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "siliconforge-ai"
 version = "0.2.0"
-description = "Enterprise agentic AI engineering platform for hardware, semiconductor and software automation"
+description = "SiliconForge AI — Enterprise Agentic Engineering Intelligence Platform: Intelligent Automation Across Hardware, Software and Infrastructure"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
@@ -55,12 +55,15 @@ where = ["."]
 include = ["backend*"]
 
 [tool.black]
-line-length = 88
+line-length = 120
 target-version = ["py311"]
 
 [tool.ruff]
-line-length = 88
+line-length = 120
+
+[tool.ruff.lint]
 select = ["I", "E", "W", "F", "PERF", "RUF"]
+ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]

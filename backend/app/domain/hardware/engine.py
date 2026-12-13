@@ -8,7 +8,7 @@ Never fabricates telemetry readings: analysis runs strictly on registered assets
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from .models import (
     CompatibilityFinding,
@@ -288,16 +288,20 @@ class HardwareAutomationEngine:
     def check_firmware_compatibility(self) -> CompatibilityReport:
         findings: List[CompatibilityFinding] = []
         # Check servers (BIOS + BMC), GPUs (VBIOS), NICs/Switches, Storage
-        candidates: List[Tuple[str, str, str, Optional[str]]] = []
-        for s in self.servers.values():
-            candidates.append((s.asset_id, s.model, s.bios_version, s.bmc_firmware))
-        for g in self.gpus.values():
-            parent = self.servers.get(g.server_id)
-            candidates.append((g.asset_id, g.model, g.vbios_version, parent.bmc_firmware if parent else None))
-        for n in self.network.values():
-            candidates.append((n.asset_id, n.model, n.firmware_version, None))
-        for d in self.storage.values():
-            candidates.append((d.asset_id, d.model, d.firmware_version, None))
+        candidates: List[Tuple[str, str, str, Optional[str]]] = [
+            (s.asset_id, s.model, s.bios_version, s.bmc_firmware) for s in self.servers.values()
+        ]
+        candidates.extend(
+            (
+                g.asset_id,
+                g.model,
+                g.vbios_version,
+                self.servers[g.server_id].bmc_firmware if g.server_id in self.servers else None,
+            )
+            for g in self.gpus.values()
+        )
+        candidates.extend((n.asset_id, n.model, n.firmware_version, None) for n in self.network.values())
+        candidates.extend((d.asset_id, d.model, d.firmware_version, None) for d in self.storage.values())
 
         for asset_id, model, fw_ver, bmc_ver in candidates:
             for rule in self.firmware_rules:

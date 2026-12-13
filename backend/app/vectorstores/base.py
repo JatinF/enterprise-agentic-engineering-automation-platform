@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional, Tuple
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from dataclasses import dataclass
 
 
@@ -29,8 +29,7 @@ class VectorStoreConfig(BaseModel):
     dimension: int = Field(1536, description="Embedding dimension")
     metric: str = Field("cosine", description="Distance metric: cosine, euclidean, dot_product")
 
-    class Config:
-        arbitrary_types_allowed = True
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
 class VectorStore(ABC):

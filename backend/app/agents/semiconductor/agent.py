@@ -10,7 +10,7 @@ import json
 import re
 from typing import Any, Dict, List, Optional, cast
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class TimingViolation(BaseModel):
@@ -28,21 +28,21 @@ class TimingViolation(BaseModel):
     severity: str = Field("medium", description="low, medium, high, critical")
     timestamp: str = Field(..., description="ISO 8601 timestamp")
 
-    @validator("violation_type")
+    @field_validator("violation_type")
     def validate_violation_type(cls, v):
         allowed = ["setup", "hold", "pulse_width", "metastability"]
         if v not in allowed:
             raise ValueError(f"violation_type must be one of {allowed}")
         return v
 
-    @validator("severity")
+    @field_validator("severity")
     def validate_severity(cls, v):
         allowed = ["low", "medium", "high", "critical"]
         if v not in allowed:
             raise ValueError(f"severity must be one of {allowed}")
         return v
 
-    @validator("timing_path")
+    @field_validator("timing_path")
     def validate_timing_path(cls, v):
         if not v:
             raise ValueError("timing_path is required")
@@ -63,7 +63,7 @@ class RTLDocumentation(BaseModel):
     created_date: str = Field(..., description="ISO 8601 creation date")
     verified: bool = Field(False, description="Whether verified against implementation")
 
-    @validator("created_date")
+    @field_validator("created_date")
     def validate_created_date(cls, v):
         if not v.startswith("20"):
             raise ValueError("created_date must be ISO 8601 format")
@@ -91,21 +91,21 @@ class EDAReport(BaseModel):
     runtime: Optional[float] = Field(None, description="Runtime in seconds")
     timestamp: str = Field(..., description="ISO 8601 timestamp")
 
-    @validator("report_type")
+    @field_validator("report_type")
     def validate_report_type(cls, v):
         allowed = ["synthesis", "simulation", "verification"]
         if v not in allowed:
             raise ValueError(f"report_type must be one of {allowed}")
         return v
 
-    @validator("status")
+    @field_validator("status")
     def validate_status(cls, v):
         allowed = ["completed", "failed", "partial"]
         if v not in allowed:
             raise ValueError(f"status must be one of {allowed}")
         return v
 
-    @validator("timestamp")
+    @field_validator("timestamp")
     def validate_timestamp(cls, v):
         if not v.startswith("20"):
             raise ValueError("timestamp must be ISO 8601 format")
@@ -204,7 +204,7 @@ class SemiconductorEDAAgent:
 
         return {
             "status": "completed",
-            "violations": [v.dict() for v in filtered],
+            "violations": [v.model_dump() for v in filtered],
             "total_count": len(filtered),
             "report_id": report_id,
             "min_severity_filter": min_severity,
@@ -221,7 +221,7 @@ class SemiconductorEDAAgent:
             doc = self.rtl_documentation[module_name]
             return {
                 "status": "completed",
-                "documentation": doc.dict(),
+                "documentation": doc.model_dump(),
                 "message": f"RTL documentation retrieved for {module_name}",
             }
         else:
@@ -237,7 +237,7 @@ class SemiconductorEDAAgent:
 
             return {
                 "status": "completed",
-                "documentation": doc.dict(),
+                "documentation": doc.model_dump(),
                 "message": f"RTL documentation retrieved for {module_name} (new entry)",
             }
 
@@ -275,7 +275,7 @@ class SemiconductorEDAAgent:
             "total_violations": len(design_violations),
             "severity_breakdown": severity_counts,
             "average_slack_ps": round(avg_slack, 2),
-            "violations": [v.dict() for v in design_violations[:20]],  # Limit output
+            "violations": [v.model_dump() for v in design_violations[:20]],  # Limit output
             "message": f"Timing check complete for {design_name or 'all designs'}",
         }
 
@@ -317,9 +317,9 @@ class SemiconductorEDAAgent:
             "severity_breakdown": severity_counts,
             "violation_type_breakdown": violation_types,
             "average_slack_ps": round(
-                sum(v.slack for v in all_violations if v.slack) / len([v for v in all_violations if v.slack]) or 0, 2
+                (sum(s) / len(s)) if (s := [v.slack for v in all_violations if v.slack]) else 0.0, 2
             ),
-            "worst_violations": [v.dict() for v in worst_violations],
+            "worst_violations": [v.model_dump() for v in worst_violations],
             "total_runtime_seconds": round(total_runtime, 2),
             "message": f"Summary for {design_name}: {len(all_violations)} violations across {report_count} reports",
         }

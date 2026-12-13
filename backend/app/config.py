@@ -1,75 +1,98 @@
-"""Configuration settings for siliconforge-ai."""
+"""Configuration for siliconforge-ai, loaded from environment variables / .env (pydantic-settings v2)."""
 
-from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigurator
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Annotated, Dict, List, Literal
+
+from pydantic import Field, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+CsvList = Annotated[List[str], NoDecode]
+
+DEFAULT_SECRET_KEY = "dev-insecure-secret-change-me"
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables."""
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    # API Configuration
-    secret_key: str = "your-secret-key-change-this-in-production"
+    # --- service -----------------------------------------------------------------
+    environment: Literal["development", "test", "staging", "production"] = "development"
     debug: bool = False
-    environment: str = "development"
+    secret_key: str = DEFAULT_SECRET_KEY
+    log_level: str = "INFO"
+    cors_origins: CsvList = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    trusted_hosts: CsvList = []
 
-    # Database
-    database_url: str = "postgresql://postgres:postgres@localhost:5432/enterprise"
-    postgres_db: str = "enterprise"
-    postgres_user: str = "postgres"
-    postgres_password: str = "postgres"
+    # --- auth --------------------------------------------------------------------
+    # API keys: "key:subject:role:tenant" entries, comma separated, e.g.
+    #   API_KEYS="k1:alice:engineer:acme,k2:bob:approver:acme"
+    api_keys: str = ""
+    jwt_algorithm: str = "HS256"
+    jwt_audience: str = "siliconforge-api"
+    rate_limit_per_minute: int = 600
 
-    # Redis
-    redis_url: str = "redis://localhost:6379/0"
+    # --- persistence -------------------------------------------------------------
+    # SQLAlchemy URL for audit/approval persistence; empty = in-memory only.
+    database_url: str = ""
+    # Workflow checkpointer: memory | sqlite | postgres
+    checkpointer: Literal["memory", "sqlite", "postgres"] = "memory"
+    checkpoint_sqlite_path: str = "siliconforge_checkpoints.db"
+    checkpoint_postgres_url: str = ""
 
-    # Vector Databases
-    pinecone_api_key: str = "your-pinecone-api-key"
-    pinecone_environment: str = "us-east-1"
-    weaviate_url: str = "http://localhost:8080"
-    weaviate_api_key: str = ""
-    milvus_host: str = "localhost"
-    milvus_port: int = 19530
-    milvus_token: str = ""
+    # --- orchestration -----------------------------------------------------------
+    orchestrator: Literal["langgraph", "crewai"] = "langgraph"
+    agent_timeout_seconds: float = 30.0
+    agent_max_retries: int = 1
+    require_human_approval: bool = True
+    allowed_repository_roots: CsvList = Field(default_factory=list)
 
-    # LLM Providers
-    openai_api_key: str = "sk-your-openai-key"
-    anthropic_api_key: str = "your-anthropic-key"
-    gemini_api_key: str = "your-gemini-key"
+    # --- RAG / vector store ------------------------------------------------------
+    vector_backend: Literal["memory", "pinecone", "weaviate", "milvus"] = "memory"
+    vector_collection: str = "engineering-knowledge"
+    embedding_dimension: int = 384
+    max_ingest_chars: int = 200_000
 
-    # Application
-    cors_origins: list = ["http://localhost:3000", "http://127.0.0.1:3000"]
-    trusted_hosts: list = []
+    # --- model gateway -----------------------------------------------------------
+    # offline = deterministic local adapter (default, no network); live = use configured providers.
+    llm_mode: Literal["offline", "live"] = "offline"
+    llm_timeout_seconds: float = 60.0
+    llm_max_retries: int = 2
+    llm_planning: bool = False
+    anthropic_api_key: str = ""
+    openai_api_key: str = ""
+    gemini_api_key: str = ""
+    openai_compatible_base_url: str = ""  # Ollama / vLLM, e.g. http://localhost:11434/v1
+    model_overrides: Dict[str, str] = Field(default_factory=dict)  # routing tier -> "provider:model"
 
-    # Rate limiting
-    rate_limit_default: str = "100/minute"
-    rate_limit_authenticated: str = "1000/minute"
+    # --- observability -----------------------------------------------------------
+    otel_exporter_otlp_endpoint: str = ""
+    otel_service_name: str = "siliconforge-api"
 
-    # Model routing
-    default_model: str = "claude-3-5-sonnet-20240620"
-    fallback_model: str = "claude-3-haiku-20240307"
-
-    # Tenant isolation
-    default_tenant: str = "default"
-
-    # Audit
-    enable_audit_logging: bool = True
-
-    # Feature flags
-    enable_crewai: bool = True
-    enable_langgraph: bool = True
-    enable_rag: bool = True
-    enable_human_approval: bool = True
-
-    @field_validator("cors_origins", mode="after")
+    @field_validator("cors_origins", "trusted_hosts", "allowed_repository_roots", mode="before")
     @classmethod
-    def validate_cors_origins(cls, v):
+    def _split_csv(cls, v):
         if isinstance(v, str):
-            return [origin.strip() for origin in v.split(",")]
+            return [p.strip() for p in v.split(",") if p.strip()]
         return v
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
+    @model_validator(mode="after")
+    def _production_guards(self) -> "Settings":
+        if self.environment == "production":
+            if self.secret_key == DEFAULT_SECRET_KEY or len(self.secret_key) < 32:
+                raise ValueError("SECRET_KEY must be set to a strong (>=32 char) value in production")
+            if self.debug:
+                raise ValueError("DEBUG must be false in production")
+            if self.checkpointer == "memory":
+                raise ValueError("CHECKPOINTER=memory is not durable; use sqlite or postgres in production")
+        if self.checkpointer == "postgres" and not self.checkpoint_postgres_url:
+            raise ValueError("CHECKPOINT_POSTGRES_URL is required when CHECKPOINTER=postgres")
+        return self
 
 
-# Singleton instance
-settings = Settings()
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

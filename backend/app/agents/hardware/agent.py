@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Optional, cast
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class HardwareAsset(BaseModel):
@@ -29,21 +29,21 @@ class HardwareAsset(BaseModel):
     memory_errors: int = Field(0, description="Count of memory errors")
     device_health: str = Field("healthy", description="healthy, warning, critical")
 
-    @validator("asset_type")
+    @field_validator("asset_type")
     def validate_asset_type(cls, v):
         allowed = ["server", "gpu", "cpu", "nic", "switch", "storage"]
         if v not in allowed:
             raise ValueError(f"asset_type must be one of {allowed}")
         return v
 
-    @validator("status")
+    @field_validator("status")
     def validate_status(cls, v):
         allowed = ["active", "degraded", "failed"]
         if v not in allowed:
             raise ValueError(f"status must be one of {allowed}")
         return v
 
-    @validator("device_health")
+    @field_validator("device_health")
     def validate_device_health(cls, v):
         allowed = ["healthy", "warning", "critical"]
         if v not in allowed:
@@ -63,7 +63,7 @@ class HardwareTelemetry(BaseModel):
     cpu_usage: Optional[float] = Field(None, description="CPU usage (%)")
     error_count: int = Field(0, description="Error counter since last reading")
 
-    @validator("timestamp")
+    @field_validator("timestamp")
     def validate_timestamp(cls, v):
         if not v.startswith("20") or "T" not in v:
             raise ValueError("timestamp must be ISO 8601 format")
@@ -85,7 +85,7 @@ class HardwareDiagnostic(BaseModel):
     root_cause: Optional[str] = Field(None, description="Identified root cause")
     resolved: bool = Field(False, description="Whether issue is resolved")
 
-    @validator("severity")
+    @field_validator("severity")
     def validate_severity(cls, v):
         allowed = ["info", "warning", "critical"]
         if v not in allowed:
@@ -102,22 +102,33 @@ class HardwareEngineeringAgent:
     - Component health monitoring and recommendations
     """
 
-    def __init__(self, name: str = "hardware-engineering-agent"):
+    def __init__(self, name: str = "hardware-engineering-agent", seed_synthetic: bool = True):
+        from ...domain.hardware import HardwareAutomationEngine, build_synthetic_fleet
+
         self.name = name
         self.inventory: Dict[str, HardwareAsset] = {}
         self.telemetry_history: Dict[str, List[HardwareTelemetry]] = {}
+        self.engine: HardwareAutomationEngine = (
+            build_synthetic_fleet() if seed_synthetic else HardwareAutomationEngine()
+        )
 
     async def execute(self, context: Dict[str, Any]) -> Dict[str, Any]:
         """Execute hardware engineering tasks based on context.
 
         Supported operations:
-        - inventory: Query or update hardware inventory
+        - inventory: Query or update legacy hardware inventory
         - diagnostics: Run diagnostic on specific asset
         - telemetry: Analyze telemetry data for anomalies
         - health_check: Perform health check on assets
+        - fleet_summary: Summarize full semiconductor cluster fleet health
+        - query_inventory: Query structured server/GPU/CPU/NIC/switch/storage inventory
+        - record_telemetry: Ingest and evaluate structured telemetry sample
+        - check_firmware: Validate firmware compatibility matrix
+        - check_drivers: Validate driver compatibility matrix
+        - dependency_blast_radius: Map hardware/software dependency blast radius
         """
 
-        operation = context.get("operation", "health_check")
+        operation = context.get("operation", "fleet_summary" if "task" in context and "asset_id" not in context else "health_check")
         asset_id = context.get("asset_id")
 
         if operation == "inventory":
@@ -130,6 +141,44 @@ class HardwareEngineeringAgent:
             return await self._handle_telemetry(context)
         elif operation == "health_check":
             return await self._handle_health_check(context)
+        elif operation == "fleet_summary":
+            return {"status": "completed", "summary": self.engine.fleet_summary().model_dump()}
+        elif operation == "query_inventory":
+            return {
+                "status": "completed",
+                "inventory": self.engine.query_inventory(
+                    asset_class=context.get("asset_class"),
+                    server_id=context.get("server_id"),
+                    rack=context.get("rack"),
+                    status=context.get("status"),
+                ),
+            }
+        elif operation == "record_telemetry":
+            from ...domain.hardware.models import TelemetrySample
+
+            sample_data = context.get("sample")
+            if not sample_data:
+                raise ValueError("sample required for record_telemetry operation")
+            sample = sample_data if isinstance(sample_data, TelemetrySample) else TelemetrySample(**sample_data)
+            anomalies = self.engine.record_telemetry(sample)
+            return {
+                "status": "completed",
+                "asset_id": sample.asset_id,
+                "anomalies": [a.model_dump() for a in anomalies],
+                "anomaly_count": len(anomalies),
+            }
+        elif operation == "check_firmware":
+            return {"status": "completed", "report": self.engine.check_firmware_compatibility().model_dump()}
+        elif operation == "check_drivers":
+            return {"status": "completed", "report": self.engine.check_driver_compatibility().model_dump()}
+        elif operation == "dependency_blast_radius":
+            root_id = context.get("root_id") or asset_id
+            if not root_id:
+                raise ValueError("root_id required for dependency_blast_radius operation")
+            return {
+                "status": "completed",
+                "blast_radius": self.engine.map_dependency_blast_radius(root_id).model_dump(),
+            }
         else:
             raise ValueError(f"Unknown operation: {operation}")
 
@@ -138,7 +187,7 @@ class HardwareEngineeringAgent:
         action = context.get("action", "query")
 
         if action == "query_all":
-            assets = [asset.dict() for asset in self.inventory.values()]
+            assets = [asset.model_dump() for asset in self.inventory.values()]
             return {
                 "status": "completed",
                 "assets": assets,
@@ -147,7 +196,7 @@ class HardwareEngineeringAgent:
         elif action == "query_by_type":
             asset_type = context.get("asset_type")
             assets = [
-                asset.dict() for asset in self.inventory.values()
+                asset.model_dump() for asset in self.inventory.values()
                 if asset.asset_type == asset_type
             ]
             return {
@@ -253,7 +302,7 @@ class HardwareEngineeringAgent:
 
         return {
             "status": "completed",
-            "diagnostic": diagnostic.dict(),
+            "diagnostic": diagnostic.model_dump(),
         }
 
     async def _handle_telemetry(self, context: Dict[str, Any]) -> Dict[str, Any]:
@@ -291,7 +340,7 @@ class HardwareEngineeringAgent:
         return {
             "status": "completed",
             "asset_id": asset_id,
-            "recent_readings": [t.dict() for t in history[-10:]],
+            "recent_readings": [t.model_dump() for t in history[-10:]],
             "total_readings": len(history),
         }
 

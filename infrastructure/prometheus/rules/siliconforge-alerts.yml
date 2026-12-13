@@ -1,0 +1,80 @@
+# Metric names assume the backend exposes:
+#   http_requests_total{status,handler}, http_request_duration_seconds_bucket
+#   siliconforge_agent_runs_total{agent,status}, siliconforge_agent_run_duration_seconds_bucket{agent}
+#   siliconforge_approvals_pending, siliconforge_approval_oldest_pending_seconds
+# Adjust to the names emitted by backend/app/observability if they differ.
+groups:
+  - name: siliconforge.agents
+    rules:
+      - record: siliconforge:agent_error_ratio:rate5m
+        expr: |
+          sum by (agent) (rate(siliconforge_agent_runs_total{status=~"error|failed"}[5m]))
+          /
+          clamp_min(sum by (agent) (rate(siliconforge_agent_runs_total[5m])), 1e-9)
+      - alert: AgentErrorRateHigh
+        expr: siliconforge:agent_error_ratio:rate5m > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Agent {{ $labels.agent }} error rate above 5%"
+          description: "Error ratio is {{ $value | humanizePercentage }} over the last 5m."
+      - alert: AgentErrorRateCritical
+        expr: siliconforge:agent_error_ratio:rate5m > 0.20
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Agent {{ $labels.agent }} error rate above 20%"
+          runbook_url: https://github.com/siliconforge-ai/siliconforge-ai/blob/main/infrastructure/docs/ROLLBACK.md
+      - alert: AgentLatencyP95High
+        expr: |
+          histogram_quantile(0.95, sum by (le, agent) (rate(siliconforge_agent_run_duration_seconds_bucket[5m]))) > 60
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Agent {{ $labels.agent }} p95 run latency above 60s"
+
+  - name: siliconforge.api
+    rules:
+      - alert: ApiLatencyP95High
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=~".*backend.*"}[5m]))) > 1.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API p95 latency above 1.5s"
+      - alert: ApiErrorRateHigh
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 1e-9) > 0.02
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API 5xx ratio above 2%"
+      - alert: BackendDown
+        expr: up{job=~".*backend.*"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend target {{ $labels.instance }} is down"
+
+  - name: siliconforge.approvals
+    rules:
+      - alert: ApprovalBacklogHigh
+        expr: sum(siliconforge_approvals_pending) > 25
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Human-approval backlog is {{ $value }} items"
+      - alert: ApprovalStale
+        expr: max(siliconforge_approval_oldest_pending_seconds) > 4 * 3600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Oldest pending approval waiting more than 4h"

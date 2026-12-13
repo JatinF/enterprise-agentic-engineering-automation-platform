@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import subprocess
 from typing import Any, Dict, List, Optional, cast
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class KubernetesResource(BaseModel):
@@ -26,14 +26,14 @@ class KubernetesResource(BaseModel):
     labels: Dict[str, str] = Field(default_factory=dict, description="Resource labels")
     annotations: Dict[str, str] = Field(default_factory=dict, description="Resource annotations")
 
-    @validator("resource_type")
+    @field_validator("resource_type")
     def validate_resource_type(cls, v):
         allowed = ["Pod", "Deployment", "Service", "StatefulSet", "Job", "ConfigMap", "Secret", "Node"]
         if v not in allowed:
             raise ValueError(f"resource_type must be one of {allowed}")
         return v
 
-    @validator("status")
+    @field_validator("status")
     def validate_status(cls, v):
         allowed = ["Running", "Pending", "Failed", "Unknown", "Succeeded"]
         if v not in allowed:
@@ -54,7 +54,7 @@ class ResourceMetric(BaseModel):
     pod_ip: Optional[str] = Field(None, description="Pod IP address")
     node_name: Optional[str] = Field(None, description="Node name")
 
-    @validator("timestamp")
+    @field_validator("timestamp")
     def validate_timestamp(cls, v):
         if not v.startswith("20"):
             raise ValueError("timestamp must be ISO 8601 format")
@@ -77,7 +77,7 @@ class NodeInfo(BaseModel):
     taints: List[str] = Field(default_factory=list, description="Node taints")
     age: str = Field("", description="Node age")
 
-    @validator("status")
+    @field_validator("status")
     def validate_status(cls, v):
         allowed = ["Ready", "NotReady", "SchedulingDisabled"]
         if v not in allowed:
@@ -98,7 +98,7 @@ class CapacityRecommendation(BaseModel):
     estimated_cost_impact: Optional[float] = Field(None, description="Monthly cost impact")
     timestamp: str = Field(..., description="ISO 8601 timestamp")
 
-    @validator("risk")
+    @field_validator("risk")
     def validate_risk(cls, v):
         allowed = ["low", "medium", "high"]
         if v not in allowed:
@@ -158,7 +158,7 @@ class InfrastructureAgent:
 
         # If we have resources in cache, return those
         resources = [
-            r.dict() for r in self.resources.values()
+            r.model_dump() for r in self.resources.values()
             if namespace in [r.namespace, "all"] or (not r.namespace and namespace == "default")
         ]
 
@@ -182,7 +182,7 @@ class InfrastructureAgent:
             "status_breakdown": status_counts,
             "phase_breakdown": phase_counts,
             "resources": resources[:50],  # Limit output
-            "nodes": [n.dict() for n in node_list],
+            "nodes": [n.model_dump() for n in node_list],
             "node_count": len(node_list),
             "message": f"Kubernetes diagnosis for namespace {namespace}",
         }
@@ -197,7 +197,7 @@ class InfrastructureAgent:
             return {
                 "status": "completed",
                 "resource_id": resource_id,
-                "metrics": metric.dict(),
+                "metrics": metric.model_dump(),
             }
 
         # Return metrics for specified resource type
@@ -241,12 +241,12 @@ class InfrastructureAgent:
             node = self.nodes[node_name]
             return {
                 "status": "completed",
-                "node": node.dict(),
+                "node": node.model_dump(),
                 "message": f"Node health check for {node_name}",
             }
 
         # Return all nodes
-        node_list = [n.dict() for n in self.nodes.values()]
+        node_list = [n.model_dump() for n in self.nodes.values()]
 
         healthy_nodes = sum(1 for n in self.nodes.values() if n.status == "Ready")
 
@@ -265,7 +265,7 @@ class InfrastructureAgent:
 
         # Filter recommendations by resource type
         recs = [
-            r.dict() for r in self.recommendations.values()
+            r.model_dump() for r in self.recommendations.values()
             if r.resource_type == resource_type
         ]
 

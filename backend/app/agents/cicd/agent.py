@@ -10,7 +10,7 @@ import re
 from typing import Any, Dict, List, Optional, cast
 from datetime import datetime, timezone
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class PipelineStage(BaseModel):
@@ -28,7 +28,7 @@ class PipelineStage(BaseModel):
     dependent_stages: List[str] = Field(
         default_factory=list, description="Stages that depend on this one")
 
-    @validator("status")
+    @field_validator("status")
     def validate_status(cls, v):
         allowed = ["pending", "running", "passed", "failed", "error", "skipped"]
         if v not in allowed:
@@ -49,7 +49,7 @@ class TestResult(BaseModel):
     line_number: Optional[int] = Field(None, description="Line number")
     category: str = Field("unit", description="unit, integration, e2e, benchmark")
 
-    @validator("status")
+    @field_validator("status")
     def validate_status(cls, v):
         allowed = ["pending", "passed", "failed", "skipped", "error"]
         if v not in allowed:
@@ -74,7 +74,7 @@ class CICDPipeline(BaseModel):
     completed_at: Optional[str] = Field(None, description="ISO 8601 completion time")
     git_commit_message: str = Field("", description="Commit message")
 
-    @validator("status")
+    @field_validator("status")
     def validate_status(cls, v):
         allowed = ["pending", "running", "passed", "failed", "canceled"]
         if v not in allowed:
@@ -97,14 +97,14 @@ class CICDFailureAnalysis(BaseModel):
     estimated_fix_time: str = Field("varies", description="Estimated fix time")
     timestamp: str = Field(..., description="ISO 8601 timestamp")
 
-    @validator("failure_type")
+    @field_validator("failure_type")
     def validate_failure_type(cls, v):
         allowed = ["test_failure", "build_error", "import_error", "timeout", "resource_exhaustion", "pipeline_stage_failure", "general_failure", "unknown"]
         if v not in allowed:
             raise ValueError(f"failure_type must be one of {allowed}")
         return v
 
-    @validator("severity")
+    @field_validator("severity")
     def validate_severity(cls, v):
         allowed = ["info", "medium", "warning", "error", "critical"]
         if v not in allowed:
@@ -190,7 +190,7 @@ class CICDAgent:
         return {
             "status": "completed",
             "pipeline_id": pipeline_id,
-            "analysis": analysis.dict(),
+            "analysis": analysis.model_dump(),
             "message": f"CI/CD pipeline diagnosis for {pipeline_id}",
         }
 

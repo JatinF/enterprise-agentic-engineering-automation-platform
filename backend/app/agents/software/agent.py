@@ -11,7 +11,7 @@ import os
 from typing import Any, Dict, List, Optional, cast
 from pathlib import Path
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class DependencyInfo(BaseModel):
@@ -26,14 +26,14 @@ class DependencyInfo(BaseModel):
     vulnerabilities: List[str] = Field(
         default_factory=list, description="Known vulnerability IDs")
 
-    @validator("type")
+    @field_validator("type")
     def validate_type(cls, v):
         allowed = ["direct", "transitive", "dev"]
         if v not in allowed:
             raise ValueError(f"type must be one of {allowed}")
         return v
 
-    @validator("category")
+    @field_validator("category")
     def validate_category(cls, v):
         allowed = ["runtime", "test", "build"]
         if v not in allowed:
@@ -59,7 +59,7 @@ class SoftwareModule(BaseModel):
     test_coverage: Optional[float] = Field(
         None, description="Test coverage percentage")
 
-    @validator("language")
+    @field_validator("language")
     def validate_language(cls, v):
         allowed = ["python", "javascript", "typescript", "java", "go", "rust", "c", "cpp"]
         if v not in allowed:
@@ -79,14 +79,14 @@ class CodeIssue(BaseModel):
     suggestion: Optional[str] = Field(None, description="Remediation suggestion")
     auto_fixable: bool = Field(False, description="Whether auto-fix is available")
 
-    @validator("severity")
+    @field_validator("severity")
     def validate_severity(cls, v):
         allowed = ["info", "warning", "error", "critical"]
         if v not in allowed:
             raise ValueError(f"severity must be one of {allowed}")
         return v
 
-    @validator("category")
+    @field_validator("category")
     def validate_category(cls, v):
         allowed = ["security", "style", "performance", "correctness", "formatting"]
         if v not in allowed:
@@ -107,7 +107,7 @@ class RepositoryAnalysis(BaseModel):
     overall_health: str = Field("unknown", description="healthy, warning, critical")
     last_analyzed: str = Field(..., description="ISO 8601 timestamp")
 
-    @validator("overall_health")
+    @field_validator("overall_health")
     def validate_health(cls, v):
         allowed = ["healthy", "warning", "critical"]
         if v not in allowed:
@@ -179,7 +179,7 @@ class SoftwareEngineeringAgent:
             self.analyzed_repositories[repo_path] = analysis
             return {
                 "status": "completed",
-                "analysis": analysis.dict(),
+                "analysis": analysis.model_dump(),
                 "message": f"Repository analysis for {repo_path} (path not found, generated placeholder)",
             }
 
@@ -189,7 +189,7 @@ class SoftwareEngineeringAgent:
 
         return {
             "status": "completed",
-            "analysis": analysis.dict(),
+            "analysis": analysis.model_dump(),
             "message": f"Repository analysis complete for {repo_path}",
         }
 
@@ -470,7 +470,7 @@ class SoftwareEngineeringAgent:
         return {
             "status": "completed",
             "language": language,
-            "issues": [i.dict() for i in issues],
+            "issues": [i.model_dump() for i in issues],
             "total_issues": len(issues),
         }
 
@@ -566,7 +566,7 @@ class SoftwareEngineeringAgent:
             "status": "completed",
             "failure_type": failure_type,
             "pipeline_log_summary": pipeline_log[:500] if pipeline_log else "",
-            "issues": [i.dict() for i in issues],
+            "issues": [i.model_dump() for i in issues],
             "total_issues": len(issues),
             "recommendations": recommendations,
         }

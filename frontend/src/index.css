@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-bg: 246 247 249;
+  --c-surface: 255 255 255;
+  --c-muted: 238 240 244;
+  --c-border: 220 224 231;
+  --c-fg: 22 27 34;
+  --c-subtle: 92 102 117;
+  --c-accent: 37 99 235;
+  --c-ok: 22 163 74;
+  --c-warn: 202 138 4;
+  --c-bad: 220 38 38;
+  --chart-1: #2563eb;
+  --chart-2: #0d9488;
+  --chart-3: #d97706;
+  --chart-4: #9333ea;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --c-bg: 13 17 23;
+  --c-surface: 22 27 34;
+  --c-muted: 33 39 48;
+  --c-border: 48 54 61;
+  --c-fg: 230 237 243;
+  --c-subtle: 139 148 158;
+  --c-accent: 88 166 255;
+  --c-ok: 63 185 80;
+  --c-warn: 210 153 34;
+  --c-bad: 248 81 73;
+  --chart-1: #58a6ff;
+  --chart-2: #2dd4bf;
+  --chart-3: #f0b429;
+  --chart-4: #c084fc;
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-bg text-fg font-sans antialiased text-sm; }
+
+@layer components {
+  .card { @apply bg-surface border border-border rounded-lg p-4; }
+  .btn { @apply inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium border border-border bg-surface hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent; }
+  .btn-primary { @apply btn bg-accent text-white border-accent hover:opacity-90 hover:bg-accent; }
+  .btn-danger { @apply btn text-bad border-bad/50; }
+  .input { @apply w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-fg placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-accent/50; }
+  .label { @apply block text-xs font-medium text-subtle mb-1; }
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply px-3 py-2 text-xs font-semibold uppercase tracking-wide text-subtle border-b border-border; }
+  .table td { @apply px-3 py-2 border-b border-border align-top; }
+  .table tbody tr:hover { @apply bg-muted/60; }
+}
+
+.react-flow__node { font-size: 12px; }
+.react-flow__attribution { display: none; }

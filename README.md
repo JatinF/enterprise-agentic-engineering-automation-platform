@@ -28,19 +28,55 @@ This platform bridges traditional IT infrastructure with hardware and software d
 
 The platform follows a full-stack agentic AI architecture:
 
-```
-Enterprise Engineering Portal (React/TypeScript)
-       │
-       ▼
-FastAPI Gateway (REST, WebSockets, SSE, OIDC, RBAC)
-       │
-       ▼
-Agentic AI Control Plane (LangGraph Supervisor, CrewAI Adapter)
-       │
-       └──────────────────────────────────────────────────────
-      ▼           ▼         ▼         ▼          ▼
- Hardware   Software    EDA     Knowledge   Incident
-  Agent       Agent     Agent      Agent       Agent
+```mermaid
+flowchart TB
+    UI["Engineering Portal<br/>React · TypeScript"] --> API["FastAPI Gateway<br/>REST · SSE · OIDC · RBAC"]
+    API --> ORCH
+
+    subgraph ORCH["Orchestration (framework-agnostic AgentOrchestrator protocol)"]
+        direction LR
+        LG["LangGraph adapter<br/>Supervisor · checkpoints"]
+        CA["CrewAI adapter"]
+    end
+
+    ORCH --> ROUTER["Model Routing Agent<br/>complexity · latency · cost"]
+    ROUTER --> LLM["LLM providers<br/>hosted · local"]
+
+    ORCH --> DOMAIN
+    subgraph DOMAIN["Domain agents"]
+        direction LR
+        HW["Hardware"] --- EDA["Semiconductor EDA"] --- SW["Software"]
+        CICD["CI/CD"] --- INFRA["Infrastructure"] --- INC["Incident Response"]
+    end
+
+    ORCH --> GOV
+    subgraph GOV["Governance agents"]
+        direction LR
+        COMP["Compliance<br/>policy checks"] --- CHG["Change Management<br/>impact · approvals"] --- EVAL["Evaluation<br/>groundedness · citations · tool calls"]
+    end
+
+    ORCH --> KA["Knowledge Agent"]
+    KA --> RAG
+
+    subgraph RAG["Hybrid RAG pipeline"]
+        direction LR
+        ING["Chunker"] --> EMB["Embedder"]
+        Q(("query")) --> VEC["Vector search"] & BM["BM25 lexical"]
+        VEC & BM --> RRF["Reciprocal Rank Fusion"] --> RR["Reranker"] --> CIT["Cited context"]
+    end
+
+    EMB --> VS
+    VEC --> VS
+    subgraph VS["VectorStore interface"]
+        direction LR
+        PC["Pinecone<br/>managed"]
+        WV["Weaviate<br/>self-hosted"]
+        MV["Milvus<br/>distributed"]
+        MEM["In-memory<br/>tests / CI"]
+    end
+
+    EVAL -. scores .-> CIT
+    CHG -. human approval .-> API
 ```
 
 ### Key Components

@@ -11,9 +11,9 @@ This report documents objective, reproducible verification outcomes and classifi
 
 | Suite | Command | Outcome |
 |-------|---------|---------|
-| **Backend Unit, Security, MCP, RAG, Alembic & E2E Tests** | `pytest backend/tests/ -m "not live_llm" -v` | **51 passed**, 0 failed, 1 deselected (`@pytest.mark.live_llm`) |
+| **Backend Unit, Security, MCP, RAG, Alembic & P0 Hardening Tests** | `pytest backend/tests/ -m "not live_llm" -v` | **56 passed**, 0 failed, 1 deselected (`@pytest.mark.live_llm`) in 3.68s |
 | **Backend Static Lint** | `ruff check backend/app/...` | **All checks passed** (`exit 0`) |
-| **AI Evaluation & Regression Gates** | `python evaluations/run_eval.py` | **Passed** (6/6 gates: routing 1.0, groundedness >= 0.8, citations valid, refusal correct, tool accuracy 1.0, security detection 1.0) |
+| **AI Evaluation & Regression Gates** | `python -m evaluations.run_eval` | **Passed** (8/8 executed gates: routing 1.0, groundedness 1.0, claim support 1.0, recall@3 1.0, citations valid, refusal correct, executed MCP tool accuracy 1.0, security detection 1.0) |
 | **Orchestration Benchmark** | `python -m backend.app.orchestration.benchmarks` | **Passed** (LangGraph parallel vs. CrewAI sequential/hierarchical) |
 | **Frontend Unit / Integration Tests** | `cd frontend && npx vitest run` | **1 passed**, 0 failed (`exit 0`) |
 | **Frontend TypeScript Check** | `cd frontend && npm run typecheck` | **0 errors** (`exit 0`) |

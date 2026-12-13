@@ -1,4 +1,6 @@
-"""Enterprise RAG extensions: multi-format ingestion, deduplication, versioning, synchronized deletion & generative synthesis."""
+"""Enterprise RAG manager: multi-format ingestion, deduplication, versioning, synchronized deletion,
+multi-query RRF fusion, and claim-level evidence attribution without fabricated citations.
+"""
 
 from __future__ import annotations
 
@@ -11,7 +13,13 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from ..llm.gateway import ModelGateway, get_default_gateway
 from ..llm.models import LLMMessage, LLMRequest
-from .pipeline import HybridRAGPipeline
+from .embeddings.hashing import tokenize
+from .pipeline import Citation, HybridRAGPipeline, RetrievalResult
+from .retrieval.fusion import reciprocal_rank_fusion
+
+_STOP_WORDS = {
+    "the", "a", "an", "of", "to", "in", "is", "and", "or", "for", "on", "with", "by", "be", "it", "this", "that", "are",
+}
 
 
 def parse_document_content(raw: str, fmt: str = "text") -> str:
@@ -32,7 +40,7 @@ def parse_document_content(raw: str, fmt: str = "text") -> str:
 
 
 def expand_queries(query: str) -> List[str]:
-    """Generate deterministic multi-query variants for improved engineering recall."""
+    """Generate multi-query variants for engineering terminology recall."""
     base = query.strip()
     variants = [base]
     lower = base.lower()
@@ -48,6 +56,56 @@ def expand_queries(query: str) -> List[str]:
     return variants
 
 
+def attribute_claims(
+    answer_text: str,
+    contexts: List[Dict[str, Any]],
+    citations: List[Citation],
+    min_overlap: float = 0.45,
+) -> Dict[str, Any]:
+    """Verify each claim sentence against retrieved evidence chunks without fabricating citations.
+
+    Returns supported claims with matched citation markers, unsupported claims, and support ratio.
+    """
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", re.sub(r"\[\d+\]", "", answer_text)) if s.strip()]
+    if not sentences:
+        return {"supported_claims": [], "unsupported_claims": [], "support_ratio": 0.0, "attributed_answer": None}
+
+    ctx_token_sets = [
+        (cit.marker, set(w for w in tokenize(ctx["text"]) if w not in _STOP_WORDS))
+        for cit, ctx in zip(citations, contexts)
+    ]
+
+    supported: List[Dict[str, Any]] = []
+    unsupported: List[str] = []
+    attributed_sentences: List[str] = []
+
+    for sentence in sentences:
+        words = [w for w in tokenize(sentence) if w not in _STOP_WORDS]
+        if not words:
+            continue
+        best_marker = None
+        best_ratio = 0.0
+        for marker, ctx_words in ctx_token_sets:
+            ratio = sum(1 for w in words if w in ctx_words) / len(words)
+            if ratio > best_ratio:
+                best_ratio = ratio
+                best_marker = marker
+        if best_marker is not None and best_ratio >= min_overlap:
+            supported.append({"claim": sentence, "citation": best_marker, "support_score": round(best_ratio, 4)})
+            attributed_sentences.append(f"{sentence.rstrip('.')} [{best_marker}].")
+        else:
+            unsupported.append(sentence)
+
+    total = len(supported) + len(unsupported)
+    support_ratio = round(len(supported) / total, 4) if total else 0.0
+    return {
+        "supported_claims": supported,
+        "unsupported_claims": unsupported,
+        "support_ratio": support_ratio,
+        "attributed_answer": " ".join(attributed_sentences) if attributed_sentences else None,
+    }
+
+
 @dataclass
 class DocumentVersionRecord:
     source: str
@@ -60,7 +118,9 @@ class DocumentVersionRecord:
 
 
 class EnterpriseRAGManager:
-    """Wraps HybridRAGPipeline with versioning, deduplication, synchronized deletion, multi-query & LLM generation."""
+    """Enterprise RAG layer with tenant-isolated versioning, deduplication, synchronized deletion,
+    multi-query RRF fusion, and claim-level evidence attribution.
+    """
 
     def __init__(
         self,
@@ -84,18 +144,18 @@ class EnterpriseRAGManager:
         key = (tenant_id, source)
         history = self.documents.get(key, [])
 
-        # Deduplicate identical content for same tenant+source
         if history and history[-1].content_sha256 == digest:
             latest = history[-1]
             return {
                 "status": "deduplicated",
                 "source": source,
+                "tenant_id": tenant_id,
                 "version": latest.version,
                 "chunks": len(latest.chunk_ids),
+                "chunk_ids": list(latest.chunk_ids),
                 "content_sha256": digest,
             }
 
-        # Synchronized removal of prior version chunks before indexing new version
         if history:
             await self._delete_chunks(history[-1].chunk_ids)
 
@@ -114,6 +174,7 @@ class EnterpriseRAGManager:
         return {
             "status": "indexed",
             "source": source,
+            "tenant_id": tenant_id,
             "version": version,
             "chunks": len(chunk_ids),
             "chunk_ids": chunk_ids,
@@ -121,14 +182,19 @@ class EnterpriseRAGManager:
         }
 
     async def delete_document(self, source: str, tenant_id: str = "default") -> Dict[str, Any]:
-        """Synchronized deletion across both BM25 lexical index and vector store."""
+        """Synchronized tenant-scoped deletion across both BM25 lexical index and vector store."""
         key = (tenant_id, source)
         history = self.documents.pop(key, None)
         if not history:
-            return {"deleted": False, "source": source, "removed_chunks": 0}
+            return {"deleted": False, "source": source, "tenant_id": tenant_id, "removed_chunks": 0}
         latest = history[-1]
         await self._delete_chunks(latest.chunk_ids)
-        return {"deleted": True, "source": source, "removed_chunks": len(latest.chunk_ids)}
+        return {
+            "deleted": True,
+            "source": source,
+            "tenant_id": tenant_id,
+            "removed_chunks": len(latest.chunk_ids),
+        }
 
     async def _delete_chunks(self, chunk_ids: List[str]) -> None:
         if not chunk_ids:
@@ -138,59 +204,137 @@ class EnterpriseRAGManager:
             self.pipeline.bm25.remove(cid)
             self.pipeline._text.pop(cid, None)
 
+    async def multi_query_retrieve(
+        self,
+        query: str,
+        tenant_id: str = "default",
+        top_k: int = 5,
+        mode: str = "hybrid",
+        extra_filter: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[RetrievalResult, List[str]]:
+        """Execute multi-query retrieval and fuse rankings via Reciprocal Rank Fusion."""
+        queries = expand_queries(query)
+        flt = {**(extra_filter or {}), "tenant_id": tenant_id}
+        per_query_rankings: List[List[str]] = []
+        chunk_lookup: Dict[str, Dict[str, Any]] = {}
+
+        for q in queries:
+            res = await self.pipeline.retrieve(q, top_k=top_k * 2, mode=mode, filter=flt)
+            positive_hits = [c for c in res.contexts if c["score"] > 0]
+            if positive_hits:
+                per_query_rankings.append([c["id"] for c in positive_hits])
+                for c in positive_hits:
+                    if c["id"] not in chunk_lookup or c["score"] > chunk_lookup[c["id"]]["score"]:
+                        chunk_lookup[c["id"]] = c
+
+        if not per_query_rankings:
+            return RetrievalResult(query=query, contexts=[], citations=[], mode=mode), queries
+
+        fused = reciprocal_rank_fusion(per_query_rankings)[:top_k]
+        contexts: List[Dict[str, Any]] = []
+        citations: List[Citation] = []
+        for idx, (cid, _rrf_score) in enumerate(fused, start=1):
+            info = chunk_lookup[cid]
+            effective_score = info["score"]
+            contexts.append({**info, "score": effective_score})
+            citations.append(
+                Citation(
+                    marker=str(idx),
+                    chunk_id=cid,
+                    source=info["source"],
+                    snippet=info["text"][:200],
+                    score=effective_score,
+                )
+            )
+        return RetrievalResult(query=query, contexts=contexts, citations=citations, mode=mode), queries
+
     async def generative_answer(
         self,
         query: str,
         tenant_id: str = "default",
         top_k: int = 5,
+        mode: str = "hybrid",
+        extra_filter: Optional[Dict[str, Any]] = None,
         min_score: float = 0.01,
+        use_llm_synthesis: bool = True,
     ) -> Dict[str, Any]:
-        """Multi-query hybrid retrieval + ModelGateway grounded synthesis with citation verification."""
-        queries = expand_queries(query)
-        best_result = None
-        for q in queries:
-            res = await self.pipeline.retrieve(q, top_k=top_k, mode="hybrid", filter={"tenant_id": tenant_id})
-            if best_result is None or (
-                res.contexts and (not best_result.contexts or res.contexts[0]["score"] > best_result.contexts[0]["score"])
-            ):
-                best_result = res
+        """Multi-query hybrid retrieval + evidence-grounded synthesis with claim-level attribution.
 
-        if best_result is None or not best_result.contexts or best_result.contexts[0]["score"] < min_score:
+        Never fabricates citations: abstains with `status="insufficient_context"` when retrieved
+        documents do not support the claims.
+        """
+        retrieval, queries = await self.multi_query_retrieve(
+            query=query,
+            tenant_id=tenant_id,
+            top_k=top_k,
+            mode=mode,
+            extra_filter=extra_filter,
+        )
+        if not retrieval.contexts or retrieval.contexts[0]["score"] < min_score:
             return {
                 "status": "insufficient_context",
                 "query": query,
                 "expanded_queries": queries,
                 "answer": None,
                 "citations": [],
+                "attribution": {"supported_claims": [], "unsupported_claims": [], "support_ratio": 0.0},
             }
 
-        context_block = best_result.context_block()
-        llm_resp = await self.gateway.generate(
-            LLMRequest(
-                messages=[
-                    LLMMessage(
-                        role="system",
-                        content=(
-                            "Answer the engineering question using ONLY the provided numbered context blocks. "
-                            "Include inline citation markers like [1] for every claim. Never fabricate telemetry."
+        q_terms = set(w for w in tokenize(query) if w not in _STOP_WORDS)
+        extractive_sentences: List[str] = []
+        for ctx in retrieval.contexts[:3]:
+            best = max(ctx["text"].split(". "), key=lambda s: len(q_terms & set(tokenize(s))))
+            if best.strip():
+                extractive_sentences.append(best.strip().rstrip(".") + ".")
+        candidate_text = " ".join(extractive_sentences)
+
+        model_id = "extractive-local"
+        execution_mode = "offline_deterministic"
+
+        if use_llm_synthesis and self.gateway.llm_mode == "live":
+            llm_resp = await self.gateway.generate(
+                LLMRequest(
+                    messages=[
+                        LLMMessage(
+                            role="system",
+                            content=(
+                                "Answer strictly from the provided numbered evidence blocks. "
+                                "Do not extrapolate or invent facts not present in the evidence."
+                            ),
                         ),
-                    ),
-                    LLMMessage(role="user", content=f"Question: {query}\n\nContext:\n{context_block}"),
-                ],
-                tenant_id=tenant_id,
+                        LLMMessage(role="user", content=f"Question: {query}\n\nEvidence:\n{retrieval.context_block()}"),
+                    ],
+                    tenant_id=tenant_id,
+                )
             )
-        )
-        # Ensure citation marker presence in offline deterministic mode as well
-        answer_text = llm_resp.content
-        if "[1]" not in answer_text and best_result.citations:
-            answer_text = f"{answer_text} [1]"
+            candidate_text = llm_resp.content
+            model_id = llm_resp.model_id
+            execution_mode = llm_resp.execution_mode
+
+        attribution = attribute_claims(candidate_text, retrieval.contexts, retrieval.citations)
+        if not attribution["supported_claims"]:
+            return {
+                "status": "insufficient_context",
+                "query": query,
+                "expanded_queries": queries,
+                "answer": None,
+                "citations": [],
+                "attribution": attribution,
+                "message": "Abstained: no claims could be grounded in retrieved evidence.",
+            }
 
         return {
             "status": "completed",
             "query": query,
             "expanded_queries": queries,
-            "answer": answer_text,
-            "citations": [c.__dict__ for c in best_result.citations],
-            "model_id": llm_resp.model_id,
-            "execution_mode": llm_resp.execution_mode,
+            "answer": attribution["attributed_answer"],
+            "citations": [c.__dict__ for c in retrieval.citations],
+            "attribution": {
+                "supported_claims": attribution["supported_claims"],
+                "unsupported_claims": attribution["unsupported_claims"],
+                "support_ratio": attribution["support_ratio"],
+            },
+            "retrieval_mode": mode,
+            "model_id": model_id,
+            "execution_mode": execution_mode,
         }

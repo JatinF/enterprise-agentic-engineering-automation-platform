@@ -227,6 +227,41 @@ class CrewAIOrchestrator(BaseOrchestrator, AgentOrchestrator):
         self.active_executions[execution_id] = rec
 
         t0 = time.perf_counter()
+        use_native_sdk = bool(context.get("use_native_sdk", False))
+        if use_native_sdk:
+            if not CREWAI_SDK_AVAILABLE:
+                raise ImportError(
+                    "Native CrewAI execution requested (use_native_sdk=True) but 'crewai' package is not installed. "
+                    "Install with `pip install 'siliconforge-ai[crewai]'` or omit use_native_sdk for compatibility mode."
+                )
+            native_crew = self.build_native_crewai_objects(crew_def)
+            if hasattr(native_crew, "kickoff_async"):
+                raw_out = await native_crew.kickoff_async(inputs={"task": context.get("task", workflow)})
+            else:
+                raw_out = await asyncio.to_thread(native_crew.kickoff, inputs={"task": context.get("task", workflow)})
+            elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            rec.status = "completed"
+            rec.updated_at = self._get_timestamp()
+            rec.completed_agents = list(rec.assigned_agents)
+            return {
+                "status": "completed",
+                "framework": "crewai",
+                "execution_mode": "native_crewai",
+                "process": crew_def.process,
+                "crewai_sdk_installed": True,
+                "execution_id": execution_id,
+                "thread_id": thread_id,
+                "workflow": workflow,
+                "tenant_id": tenant_id,
+                "assigned_agents": rec.assigned_agents,
+                "completed_agents": rec.completed_agents,
+                "failed_agents": [],
+                "duration_ms": elapsed_ms,
+                "results": {"native_output": str(raw_out)},
+                "error": None,
+                "trace_events": [{"event": "native_crew_kickoff_completed", "timestamp": rec.updated_at}],
+            }
+
         results: Dict[str, Any] = {}
         completed: List[str] = []
         failed: List[str] = []
@@ -323,6 +358,7 @@ class CrewAIOrchestrator(BaseOrchestrator, AgentOrchestrator):
         return {
             "status": final_status,
             "framework": "crewai",
+            "execution_mode": "compatibility_runtime",
             "process": crew_def.process,
             "crewai_sdk_installed": CREWAI_SDK_AVAILABLE,
             "execution_id": execution_id,

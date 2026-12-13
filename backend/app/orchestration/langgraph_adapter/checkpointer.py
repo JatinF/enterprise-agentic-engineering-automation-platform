@@ -100,9 +100,46 @@ def create_checkpointer(
             raise ImportError(
                 "PostgreSQL checkpointing requires 'langgraph-checkpoint-postgres' and 'psycopg'."
             ) from exc
+
+        class AsyncBridgePostgresSaver(PostgresSaver):
+            """PostgresSaver subclass providing non-blocking async checkpoint methods via asyncio.to_thread."""
+
+            def __init__(self, pg_conn: Any) -> None:
+                super().__init__(pg_conn)
+                self._pg_lock = threading.Lock()
+                self.setup()
+
+            async def aget_tuple(self, config: Any) -> Any:
+                def _call() -> Any:
+                    with self._pg_lock:
+                        return self.get_tuple(config)
+
+                return await asyncio.to_thread(_call)
+
+            async def alist(self, config: Any, *, filter: Any = None, before: Any = None, limit: Optional[int] = None) -> AsyncIterator[Any]:
+                def _call() -> list[Any]:
+                    with self._pg_lock:
+                        return list(self.list(config, filter=filter, before=before, limit=limit))
+
+                for item in await asyncio.to_thread(_call):
+                    yield item
+
+            async def aput(self, config: Any, checkpoint: Any, metadata: Any, new_versions: Any) -> Any:
+                def _call() -> Any:
+                    with self._pg_lock:
+                        return self.put(config, checkpoint, metadata, new_versions)
+
+                return await asyncio.to_thread(_call)
+
+            async def aput_writes(self, config: Any, writes: Sequence[Tuple[str, Any]], task_id: str, task_path: str = "") -> None:
+                def _call() -> None:
+                    with self._pg_lock:
+                        self.put_writes(config, writes, task_id, task_path)
+
+                await asyncio.to_thread(_call)
+
         conn = psycopg.connect(postgres_url, autocommit=True)
-        saver = PostgresSaver(conn)
-        saver.setup()
+        saver = AsyncBridgePostgresSaver(conn)
         return saver, conn
 
     raise ValueError(f"Unsupported checkpointer backend: {backend!r}; choose memory, sqlite, or postgres")

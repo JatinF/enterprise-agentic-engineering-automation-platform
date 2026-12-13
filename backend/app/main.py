@@ -123,7 +123,14 @@ def evaluate_readiness() -> Dict[str, Any]:
     """Execute actual probe checks against local/configured dependencies."""
     checks: Dict[str, Dict[str, Any]] = {}
 
-    # 1. Audit SQLite store probe
+    # 1. Database repository & audit store probes
+    try:
+        from .db import get_repository
+
+        checks["database"] = {"ready": get_repository().ping()}
+    except Exception as exc:
+        checks["database"] = {"ready": False, "error": str(exc)}
+
     try:
         ok, err = get_audit_logger().verify_chain()
         checks["audit_store"] = {"ready": ok, "error": err}

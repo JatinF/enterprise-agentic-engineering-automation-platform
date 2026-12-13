@@ -18,12 +18,6 @@ This platform bridges traditional IT infrastructure with hardware and software d
 - Engineering automation governance (RBAC, audit trails, human approval)
 - Operational dashboards and AI adoption metrics for engineering managers
 
-## Target Alignment
-
-- **Broadcom Principal AI Development Engineer (R025622)**: 10/10 relevance
-- Engineering complexity: Principal Engineer level
-- License: Apache 2.0
-
 ## Architecture
 
 The platform follows a full-stack agentic AI architecture:

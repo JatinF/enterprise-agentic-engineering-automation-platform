@@ -1,7 +1,6 @@
 """Software Engineering Agent for the enterprise platform.
 
-Implements repository analysis, code review, dependency analysis and software diagnostics
-as specified in the Broadcom Principal AI Development Engineer role requirements.
+Implements repository analysis, code review, dependency analysis and software diagnostics.
 """
 
 from __future__ import annotations

@@ -1,7 +1,6 @@
 """Hardware Engineering Agent for the enterprise platform.
 
-Implements hardware inventory, specifications, diagnostics and failure analysis
-as specified in the Broadcom Principal AI Development Engineer role requirements.
+Implements hardware inventory, specifications, diagnostics and failure analysis.
 """
 
 from __future__ import annotations

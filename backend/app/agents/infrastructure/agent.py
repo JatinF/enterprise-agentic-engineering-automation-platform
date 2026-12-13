@@ -1,7 +1,6 @@
 """Infrastructure Agent for the enterprise platform.
 
-Implements Kubernetes diagnostics, resource utilization and capacity recommendations
-as specified in the Broadcom Principal AI Development Engineer role requirements.
+Implements Kubernetes diagnostics, resource utilization and capacity recommendations.
 """
 
 from __future__ import annotations

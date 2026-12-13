@@ -1,7 +1,7 @@
 """Semiconductor EDA Agent for the enterprise platform.
 
 Implements synthetic synthesis logs, timing violations, RTL documentation and
-verification report analysis as specified in the Broadcom role requirements.
+verification report analysis.
 """
 
 from __future__ import annotations

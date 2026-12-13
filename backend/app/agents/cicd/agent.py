@@ -1,7 +1,6 @@
 """CI/CD Agent for the enterprise platform.
 
-Implements pipeline failure analysis, test failures and remediation recommendations
-as specified in the Broadcom Principal AI Development Engineer role requirements.
+Implements pipeline failure analysis, test failures and remediation recommendations.
 """
 
 from __future__ import annotations

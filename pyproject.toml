@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "enterprise-agentic-engineering-automation-platform"
+version = "0.1.0"
+description = "Enterprise agentic AI engineering platform for hardware, semiconductor and software automation"
+requires-python = ">=3.11"
+license = {text = "Apache 2.0"}
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.27.0",
+    "langgraph>=0.0.30",
+    "crewai>=0.28.0",
+    "sqlalchemy>=2.0.0",
+    "pydantic>=2.7.0",
+    "redis>=5.0.0",
+    "celery>=5.3.0",
+    "pinecone-grpc>=3.0.0",
+    "weaviate-client>=4.8.0",
+    "pymilvus>=2.3.0",
+    "psycopg[postgresql]>=3.1.0",
+    "python-multipart>=0.0.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "httpx[security]>=0.27.0",
+    "pytest-asyncio>=0.23.0",
+    "black>=23.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.7.0",
+    "sphinx>=7.0.0",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 88
+select = ["I", "E", "W", "F", "PERF", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "--tb=short -q"
